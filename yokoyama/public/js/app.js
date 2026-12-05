@@ -98,12 +98,13 @@ function route(state) {
 const escapeHtml = esc;
 
 async function main() {
-  for (const id of FEATURES) {
-    try {
-      const mod = (await import(`../features/${id}/index.js`)).default;
-      mods.push({ id, order: 99, ...mod });
-      if (mod.css) loadCss(id);
-    } catch (e) { console.error(`feature ${id} failed`, e); }
+  // 機能はまとめて並行に読み込む（順番に読むと公開版で数秒かかる）。並びは FEATURES の順を保つ
+  const loaded = await Promise.all(FEATURES.map((id) =>
+    import(`../features/${id}/index.js`).then((m) => ({ id, mod: m.default })).catch((e) => { console.error(`feature ${id} failed`, e); return null; })));
+  for (const x of loaded) {
+    if (!x) continue;
+    mods.push({ id: x.id, order: 99, ...x.mod });
+    if (x.mod.css) loadCss(x.id);
   }
   // 背景など「画面ではない常駐の機能」
   // overlay: true の機能（シート・全画面の演出）は body 直下の専用の箱に置く（位置と重なり順は機能の style.css で決める）
