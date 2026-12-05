@@ -4,11 +4,12 @@ import * as store from './store.js';
 import { FEATURES } from '../features/registry.js';
 import { esc, icon, avatar } from './util.js';
 
-const TAB_ICONS = { stage: 'mic-vocal', juhachiban: 'list-music', board: 'users', records: 'trophy' };
+const TAB_ICONS = { stage: 'mic-vocal', juhachiban: 'list-music', board: 'users', records: 'trophy', settings: 'settings' };
 // タブの並びと名前（オーナーの決定：自分の曲のリスト「おれのうた」が最初に見る画面。採点・歌う曲の変更は主役ではないので後ろへ）
 const TAB_META = {
-  juhachiban: { order: 1, label: 'おれのうた' },
+  juhachiban: { order: 1, label: '推し曲' },
   board: { order: 2, label: 'みんな' },
+  settings: { order: 3, label: '設定' },
   stage: { order: 9, label: 'ステージ' }, // 外した（registry から除外）
   records: { order: 9, label: '記録' }, // 外した（registry から除外）
 };
@@ -59,26 +60,15 @@ tabsEl.addEventListener('click', (e) => { const b = e.target.closest('.tab'); if
 function renderTop() {
   const { room } = store.state;
   if (!room) { topbar.innerHTML = ''; return; }
-  const sing = room.performances.find((p) => p.state === 'singing');
-  const singer = sing && room.members[sing.memberId];
-  const me = store.state.me;
   const count = Object.keys(room.members).length;
+  // 招待と自分のアイコンは設定タブへ移した（オーナー決定）。上の帯は部屋の名前だけ
   topbar.innerHTML = `
-    <div class="nav__left"><button class="nav__btn topbar__code" aria-label="招待">${icon('personPlus')}<span>招待</span></button></div>
+    <div class="nav__left"></div>
     <div class="nav__center">
       <div class="nav__title ellipsis">${escapeHtml(room.name)}</div>
       <div class="nav__sub ellipsis">${count}人 · コード ${room.code}</div>
     </div>
-    <div class="nav__right">${me ? `<button class="nav__btn nav__me" aria-label="プロフィール">${avatar(me, 'sm')}</button>` : ''}</div>`;
-  topbar.querySelector('.nav__me')?.addEventListener('click', () => {
-    if (store.hasListener('profile:open')) store.emit('profile:open', {});
-  });
-  topbar.querySelector('.topbar__code').onclick = async () => {
-    const link = `${location.origin}/?room=${room.code}`;
-    // 招待シート（features/invite）があればそれを開く。無ければリンクをコピー
-    if (store.hasListener('invite:open')) return store.emit('invite:open', { code: room.code, link });
-    try { await navigator.clipboard.writeText(link); toast('招待リンクをコピーしました'); } catch { toast(link, 5000); }
-  };
+    <div class="nav__right"></div>`;
 }
 
 function show(id) {

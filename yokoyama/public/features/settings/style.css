@@ -1,0 +1,50 @@
+/* タブ「設定」。部品は base.css、ここは足りない所だけ。色は --sys-* のみ */
+.st { padding-bottom: 8px; }
+.st .large-title { margin-bottom: 14px; }
+.st .section-header { margin-top: 24px; }
+.st-t { font-size: var(--fs-body); }
+.st-red { color: var(--sys-red); }
+.st-val { color: var(--sys-label-2); font-size: var(--fs-body); margin-left: auto; }
+.st-val + .list-row__chev { margin-left: 6px; }
+
+/* プロフィールの行（iOS の設定の一番上の行のように大きく） */
+.st-me { padding-top: 12px; padding-bottom: 12px; gap: 14px; --sep-inset: 0; }
+.st-me .avatar { width: 60px; height: 60px; font-size: 26px; flex: none; }
+.st-me .grow { display: grid; gap: 1px; min-width: 0; }
+.st-name { font-size: var(--fs-title, 22px); font-weight: 600; line-height: 1.25; }
+.st-sub { font-size: var(--fs-foot); color: var(--sys-label-2); line-height: 1.35; }
+
+/* 外観：3つの見本（iOS の「画面表示と明るさ」のように） */
+.st-theme { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 18px 12px 14px; }
+.st-opt { display: grid; justify-items: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--sys-label); cursor: pointer; font: inherit; }
+.st-prev {
+  position: relative; display: grid; align-content: start; gap: 5px;
+  width: 64px; height: 108px; padding: 18px 8px 0; border-radius: 12px; overflow: hidden;
+  border: 0.5px solid var(--sys-separator); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  transition: transform var(--dur-fast, 0.15s), box-shadow var(--dur-fast, 0.15s);
+}
+.st-prev i { display: block; height: 10px; border-radius: 3px; }
+.st-prev i:first-child { width: 70%; height: 8px; }
+.st-prev--light { background: #f2f2f7; }
+.st-prev--light i { background: #ffffff; }
+.st-prev--light i:first-child { background: #1c1c1e; }
+.st-prev--dark { background: #000000; }
+.st-prev--dark i { background: #2c2c2e; }
+.st-prev--dark i:first-child { background: #ffffff; }
+/* 自動：左半分がライト、右半分がダーク */
+.st-prev--auto { background: linear-gradient(90deg, #f2f2f7 50%, #000000 50%); }
+.st-prev--auto i { background: linear-gradient(90deg, #ffffff 50%, #2c2c2e 50%); }
+.st-prev--auto i:first-child { background: linear-gradient(90deg, #1c1c1e 50%, #ffffff 50%); }
+.st-opt__l { font-size: var(--fs-foot); font-weight: 500; }
+.st-radio {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid var(--sys-label-3); color: transparent;
+  transition: background var(--dur-fast, 0.15s), border-color var(--dur-fast, 0.15s);
+}
+.st-radio svg { width: 14px; height: 14px; stroke-width: 3; }
+.st-opt[aria-checked="true"] .st-radio { background: var(--sys-blue); border-color: var(--sys-blue); color: #fff; }
+.st-opt[aria-checked="true"] .st-prev { box-shadow: 0 0 0 2.5px var(--sys-blue); }
+.st-opt:active .st-prev { transform: scale(0.96); }
+.st-note { margin: 8px 16px 0; color: var(--sys-label-2); }
+
+.st-leave { margin-top: 28px; }

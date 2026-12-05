@@ -33,7 +33,7 @@ export function mountSearch(host, ctx, sheets) {
   // ---- 表示 ----
   function renderIdle() {
     phase = 'idle'; rows = [];
-    results.innerHTML = `<div class="jb-hint"><p class="footnote">${icon('sparkles', '', 16)}<span>曲名か歌手名を入れると探します。ほかの人の推し曲やオレウタも分かります。</span></p>
+    results.innerHTML = `<div class="jb-hint"><p class="footnote">${icon('sparkles', '', 16)}<span>曲名か歌手名を入れると探します。ほかの人の推し曲やおはこも分かります。</span></p>
       <div class="jb-chips">${EXAMPLES.map((t) => `<button class="chip" type="button" data-example="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
   }
   function renderSkeleton() { phase = 'loading'; results.classList.remove('is-stale'); results.innerHTML = `<div class="list" aria-busy="true">${skeleton}</div>`; }

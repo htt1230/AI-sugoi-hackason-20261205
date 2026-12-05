@@ -24,12 +24,12 @@ export default {
     const chev = `<span class="list-row__chev">${icon('chevron-right', '', 16)}</span>`;
     const row = (act, tile, label, extra = '') => `<button class="list-row" type="button" data-act="${act}" id="pf-r-${act}">${tile}<span class="grow"><span class="pf-t">${label}</span></span>${extra}${chev}</button>`;
 
-    // 自分の成績：推し曲・オレウタ
+    // 自分の成績：推し曲・おはこ
     function stats(room, me) {
       const mine = juhachibanOf(room, me.id);
       return [
         ['推し曲', mine.length],
-        ['オレウタ', mine.filter((j) => isOreuta(room, j)).length],
+        ['おはこ', mine.filter((j) => isOreuta(room, j)).length],
       ];
     }
 

@@ -1,8 +1,7 @@
-// メンバーの詳細（シート）：大きなアイコン・名前・その人の推し曲（オレウタのバッジ付き）。自分以外の曲には「リクエスト」
+// メンバーの詳細（シート）：大きなアイコン・名前・その人の推し曲（おはこのバッジ付き）
 import { esc, icon, avatar, openSheet, levelBadge } from '/js/util.js';
-import { enqueueSong } from '/js/queue.js';
 import * as sel from '/js/selectors.js';
-import { coverHtml, songOf } from './cover.js';
+import { coverHtml } from './cover.js';
 
 const entriesOf = (room, id) => sel.juhachibanOf(room, id).sort((a, b) => a.createdAt - b.createdAt);
 const sigOf = (room, id) => entriesOf(room, id).map((e) => `${e.id}:${e.level}:${sel.isOreuta(room, e)}`).join('|') + (sel.singing(room)?.memberId === id ? '|on' : '');
@@ -19,13 +18,12 @@ export function createDetail(ctx) {
     const rows = entries.map((e) => `
       <div class="list-row bd-song">
         ${coverHtml(e, 250)}
-        <div class="grow"><div class="bd-title ellipsis">${esc(e.title)}</div><div class="bd-sub ellipsis">${esc(e.artist)}</div><div class="bd-lv">${levelBadge(e.level)}${sel.isOreuta(room, e) ? `<span class="badge badge--oreuta">${icon('crown', '', 14)}オレウタ</span>` : ''}</div></div>
-        ${isMe ? '' : `<button class="btn btn--sm" type="button" data-req="${esc(e.id)}">${icon('hand-heart', '', 16)}リクエスト</button>`}
+        <div class="grow"><div class="bd-title ellipsis">${esc(e.title)}</div><div class="bd-sub ellipsis">${esc(e.artist)}</div><div class="bd-lv">${levelBadge(e.level)}${sel.isOreuta(room, e) ? `<span class="badge badge--oreuta">${icon('crown', '', 14)}おはこ</span>` : ''}</div></div>
       </div>`).join('');
     return `<div class="bd-hero">
         ${avatar(m, 'lg')}
         <div class="bd-hero__name">${esc(m.name)}${isMe ? ' <span class="badge badge--gray">あなた</span>' : ''}</div>
-        <div class="bd-sub">推し曲 ${entries.length}曲 · オレウタ ${entries.filter((e) => sel.isOreuta(room, e)).length}曲</div>
+        <div class="bd-sub">推し曲 ${entries.length}曲 · おはこ ${entries.filter((e) => sel.isOreuta(room, e)).length}曲</div>
       </div>
       <span class="section-header sec">${icon('star', '', 16)}${esc(m.name)}さんの推し曲</span>
       ${entries.length ? `<div class="list">${rows}</div>` : '<div class="card empty">まだ推し曲がありません</div>'}`;
@@ -36,20 +34,6 @@ export function createDetail(ctx) {
     if (!m) return;
     const sheet = openSheet({ title: '', html: html(state, m), onClose: () => { if (cur?.sheet === sheet) cur = null; } });
     cur = { id: memberId, sheet, sig: sigOf(state.room, memberId) };
-    sheet.el.addEventListener('click', async (e) => {
-      const b = e.target.closest('[data-req]');
-      if (!b) return;
-      const { room } = store.state;
-      const entry = room.juhachiban.find((j) => j.id === b.dataset.req);
-      if (!entry) return;
-      b.disabled = true;
-      try {
-        const perf = await enqueueSong(songOf(entry), m.id);   // その曲を m より高い段階で持つ人がいれば確認アラート
-        if (!perf) { b.disabled = false; return; }
-        toast(`${m.name}さんの推し曲をリクエストしました`);
-        b.innerHTML = `${icon('check', '', 16)}リクエスト済み`;
-      } catch { toast('リクエストできませんでした'); b.disabled = false; }
-    });
   }
 
   return {

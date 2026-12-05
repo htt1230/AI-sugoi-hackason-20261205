@@ -1,8 +1,7 @@
-// 歌手の詳細（シート）：「同じ歌手」の行から開く。その歌手の曲ごとに、だれが推し曲にしているか（段階・オレウタ）を並べる。
+// 歌手の詳細（シート）：「同じ歌手」の行から開く。その歌手の曲ごとに、だれが推し曲にしているか（段階・おはこ）を並べる。
 import { esc, icon, iconTile, avatar, openSheet, levelBadge } from '/js/util.js';
-import { enqueueSong } from '/js/queue.js';
 import * as sel from '/js/selectors.js';
-import { coverHtml, songOf } from './cover.js';
+import { coverHtml } from './cover.js';
 
 /** その歌手の曲を、同じ曲ごとにまとめる → [{ song, claims }]（推している人が多い順） */
 export function songsOf(room, artistKey) {
@@ -19,7 +18,7 @@ export function songsOf(room, artistKey) {
 const sigOf = (room, key) => songsOf(room, key).map((g) => g.claims.map((c) => `${c.id}:${c.level}`).join(',')).join('|');
 
 export function createArtist(ctx) {
-  const { store, toast } = ctx;
+  const { store } = ctx;
   let cur = null;   // { key, sheet, sig }
 
   function html(state, key) {
@@ -32,7 +31,7 @@ export function createArtist(ctx) {
         const m = sel.member(room, c.memberId);
         if (!m) return '';
         return `<li class="bd-who">${avatar(m, 'sm')}<span class="bd-who__n ellipsis">${m.id === me.id ? 'あなた' : esc(m.name)}</span>
-          ${levelBadge(c.level)}${crown.has(c.id) ? `<span class="bd-who__crown" title="オレウタ" aria-label="オレウタ">${icon('crown', '', 16)}</span>` : ''}</li>`;
+          ${levelBadge(c.level)}${crown.has(c.id) ? `<span class="bd-who__crown" title="おはこ" aria-label="おはこ">${icon('crown', '', 16)}</span>` : ''}</li>`;
       }).join('');
       return `<div class="list-row bd-asong">
           ${coverHtml(g.claims.find((c) => c.releaseId) || g.song, 250)}
@@ -40,7 +39,6 @@ export function createArtist(ctx) {
             <div class="bd-title ellipsis">${esc(g.song.title)}</div>
             <ul class="bd-whos">${who}</ul>
           </div>
-          <button class="btn btn--sm bd-add" type="button" data-add="${i}" aria-label="「${esc(g.song.title)}」を順番に入れる">${icon('plus', '', 16)}入れる</button>
         </div>`;
     }).join('');
     return `<div class="bd-hero">
@@ -56,19 +54,6 @@ export function createArtist(ctx) {
     const state = store.state;
     const sheet = openSheet({ title: '', html: html(state, key), onClose: () => { if (cur?.sheet === sheet) cur = null; } });
     cur = { key, sheet, sig: sigOf(state.room, key) };
-    sheet.el.addEventListener('click', async (e) => {
-      const b = e.target.closest('[data-add]');
-      if (!b) return;
-      const g = songsOf(store.state.room, key)[Number(b.dataset.add)];
-      if (!g) return;
-      b.disabled = true;
-      try {
-        const perf = await enqueueSong(songOf(g.song));   // 自分より高い段階で持つ人がいれば「おはこです」の確認
-        if (!perf) { b.disabled = false; return; }
-        toast(`「${g.song.title}」を順番に入れました`);
-        b.innerHTML = `${icon('check', '', 16)}入れた`;
-      } catch { toast('順番に入れられませんでした'); b.disabled = false; }
-    });
   }
 
   return {

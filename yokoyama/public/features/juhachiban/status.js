@@ -1,5 +1,5 @@
 // 曲の状態：free / near（同じ歌手を他の人が持っている） / others（他の人が推し曲にしている） / mine（自分が登録済み）
-// 同じ曲を何人が登録してもよい。いちばん「どれくらい歌える？」が高い人がオレウタ（selectors.js の oreutaOf）
+// 同じ曲を何人が登録してもよい。いちばん「どれくらい歌える？」が高い人がおはこ（selectors.js の oreutaOf）
 import { esc, icon, LEVELS } from '/js/util.js';
 import * as sel from '/js/selectors.js';
 
@@ -19,9 +19,9 @@ export function statusOf(room, me, song) {
   return { kind: 'free', sig: 'free' };
 }
 
-/** 行の下の footnote（王冠＝いまのオレウタ、灰＝同じ歌手） */
+/** 行の下の footnote（王冠＝いまのおはこ、灰＝同じ歌手） */
 export function statusHtml(st) {
-  if (st.kind === 'others') return `<span class="jb-st">${icon('crown', 'jb-st__ic', 14)}${st.who}のオレウタ（${levelLabel(st.level)}）</span>`;
+  if (st.kind === 'others') return `<span class="jb-st">${icon('crown', 'jb-st__ic', 14)}${st.who}のおはこ（${levelLabel(st.level)}）</span>`;
   if (st.kind === 'mine') return '<span class="jb-st">あなたの推し曲です</span>';
   if (st.kind === 'near') return `<span class="jb-st">${icon('mic-vocal', 'jb-st__ic', 14)}同じ歌手：${st.near.map((m) => `${esc(m.name)}さん`).join('、')}</span>`;
   return '';
@@ -33,21 +33,21 @@ export function actionHtml(st) {
   return `<button class="btn btn--sm" type="button" data-act="claim">${icon('plus', '', 16)}追加</button>`;
 }
 
-/** この段階で登録するとオレウタになれるか（自分以外の登録と比べる）。{ kind: win|tie|lose, html } */
+/** この段階で登録するとおはこになれるか（自分以外の登録と比べる）。{ kind: win|tie|lose, html } */
 export function oreutaNote(room, me, song, level) {
   const others = sel.claimsOf(room, song).filter((j) => j.memberId !== me.id);
   const mk = (kind, text) => ({ kind, html: `<span class="jb-note jb-note--${kind}">${icon('crown', '', 16)}<span>${text}</span></span>` });
   if (!others.length) return { kind: 'none', html: '' };   // ほかにだれも登録していない曲は表示なし
   const topLv = others[0].level ?? 4;
   const who = names(others.filter((j) => (j.level ?? 4) === topLv), room);
-  if (level > topLv) return mk('win', 'この段階ならあなたがオレウタです');
-  if (level === topLv) return mk('tie', `${who}と同じ段階です。どちらもオレウタです`);
-  return mk('lose', `${who}に届きません（${levelLabel(topLv)}）。段階を上げるとオレウタになれます`);
+  if (level > topLv) return mk('win', 'この段階ならあなたのおはこです');
+  if (level === topLv) return mk('tie', `${who}と同じ段階です。どちらのおはこにもなります`);
+  return mk('lose', `${who}に届きません（${levelLabel(topLv)}）。段階を上げるとあなたのおはこになります`);
 }
 
-/** 自分の推し曲の行：オレウタなら王冠のバッジ、そうでなければ「○○さんがオレウタ」 */
+/** 自分の推し曲の行：おはこなら王冠のバッジ、そうでなければ「○○さんがおはこ」 */
 export function mineNote(room, entry) {
-  if (sel.isOreuta(room, entry)) return { sig: 'o', html: `<span class="badge badge--oreuta">${icon('crown', '', 14)}オレウタ</span>` };
+  if (sel.isOreuta(room, entry)) return { sig: 'o', html: `<span class="badge badge--oreuta">${icon('crown', '', 14)}おはこ</span>` };
   const top = sel.oreutaOf(room, entry);
-  return { sig: `x${top.map((j) => `${j.id}:${j.level}`).join()}`, html: `<span class="jb-st">${names(top, room)}がオレウタです。段階を上げると奪えます</span>` };
+  return { sig: `x${top.map((j) => `${j.id}:${j.level}`).join()}`, html: `<span class="jb-st">${names(top, room)}のおはこです。段階を上げると奪えます</span>` };
 }

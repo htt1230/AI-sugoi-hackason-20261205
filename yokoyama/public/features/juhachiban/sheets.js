@@ -2,7 +2,6 @@
 import { esc, icon, iconTile, openSheet, LEVELS } from '/js/util.js';
 import * as sel from '/js/selectors.js';
 import { coverHtml, songOf } from './cover.js';
-import { enqueueSong } from '/js/queue.js';
 import { statusOf, statusHtml, oreutaNote } from './status.js';
 
 const LV_MIN = LEVELS[LEVELS.length - 1], LV_MAX = LEVELS[0];
@@ -10,7 +9,7 @@ const lvName = (v) => LEVELS.find((l) => l.v === v)?.label || '';
 /** 「どれくらい歌える？」のスライダー（iOS のスライダーの形）。上に今の段階の名前、左右の端に最小・最大 */
 const levelSlider = (cur) => `<div class="jb-slider">
   <div class="jb-slider__name" data-r="lvname" aria-hidden="true">${lvName(cur)}</div>
-  <input class="jb-range" type="range" min="1" max="5" step="0.01" value="${cur}" aria-label="どれくらい歌える？" aria-valuetext="${lvName(cur)}" style="--fill:${(cur - 1) / 4}">
+  <input class="jb-range" type="range" min="1" max="5" step="0.01" value="${cur}" aria-label="どれくらい自信がある？" aria-valuetext="${lvName(cur)}" style="--fill:${(cur - 1) / 4}">
   <div class="jb-slider__ends" aria-hidden="true"><span>${LV_MIN.label}</span><span>${LV_MAX.label}</span></div>
 </div>`;
 
@@ -75,7 +74,7 @@ export function createSheets(ctx) {
     try {
       const { entry } = await api.claim(room.code, me.id, { ...song, level });
       const mineTop = sel.isOreuta(S().room, entry) && sel.claimsOf(S().room, entry).length > 1;
-      toast(mineTop ? `「${song.title}」を推し曲に追加しました。あなたがオレウタです` : `「${song.title}」を推し曲に追加しました`, 3200);
+      toast(mineTop ? `「${song.title}」を推し曲に追加しました。あなたのおはこです` : `「${song.title}」を推し曲に追加しました`, 3200);
       store.emit('pulse', { kind: 'claimed', strength: 0.8 });
       return true;
     } catch (e) {
@@ -87,9 +86,9 @@ export function createSheets(ctx) {
     }
   }
 
-  /** 検索結果の「追加」→ どれくらい歌える？（オレウタになれるかをその場で表示）→ 推し曲に追加 */
+  /** 検索結果の「追加」→ どれくらい歌える？（おはこになれるかをその場で表示）→ 推し曲に追加 */
   function openClaim(song) {
-    const sh = openSheet({ title: 'どれくらい歌える？', html: `${songHead(song)}
+    const sh = openSheet({ title: 'どれくらい自信がある？', html: `${songHead(song)}
       ${sec('audio-lines', 'この曲をどれくらい歌えますか')}${levelSlider(4)}
       <div class="jb-sheet-st" data-r="st"></div>
       <div class="jb-sheet-foot"><button class="btn btn--primary btn--block" type="button" data-act="ok">推し曲に追加</button></div>`, onClose: () => refreshers.delete(refresh) });
@@ -114,7 +113,7 @@ export function createSheets(ctx) {
         <label class="list-row jb-form"><span class="jb-form__l">曲名</span><input class="jb-input" data-m="title" placeholder="必須" autocomplete="off" maxlength="80"></label>
         <label class="list-row jb-form"><span class="jb-form__l">歌手名</span><input class="jb-input" data-m="artist" placeholder="必須" autocomplete="off" maxlength="80"></label>
       </div>
-      ${sec('audio-lines', 'どれくらい歌える？')}${levelSlider(4)}
+      ${sec('audio-lines', 'この曲、どれくらい自信がある？')}${levelSlider(4)}
       <div class="jb-sheet-st" data-r="st"></div>
       <div class="jb-sheet-foot"><button class="btn btn--primary btn--block" type="button" data-act="ok" disabled>推し曲に追加</button></div>`, onClose: () => refreshers.delete(refresh) });
     const q = (s) => sh.el.querySelector(s);
@@ -135,16 +134,15 @@ export function createSheets(ctx) {
     setTimeout(() => (t.value ? a : t).focus(), 380);
   }
 
-  /** 自分の推し曲の操作：どれくらい歌える？／歌う順番に入れる／外す */
+  /** 自分の推し曲の操作：どれくらい歌える？／外す */
   function openEntry(entryId) {
     const find = () => S().room.juhachiban.find((j) => j.id === entryId);
     const entry = find();
     if (!entry) return;
     const sh = openSheet({ title: '推し曲', html: `${songHead(entry)}
-      ${sec('audio-lines', 'どれくらい歌える？')}${levelSlider(entry.level)}
+      ${sec('audio-lines', 'この曲、どれくらい自信がある？')}${levelSlider(entry.level)}
       <div class="jb-sheet-st" data-r="st"></div>
       <div class="list jb-actions">
-        <button class="list-row jb-act" type="button" data-act="queue">${iconTile('list-music', 'var(--sys-gray)', 'md')}<span>歌う順番に入れる</span></button>
         <button class="list-row jb-act jb-act--red" type="button" data-act="remove">${iconTile('trash-2', 'var(--sys-red)', 'md')}<span>推し曲から外す</span></button>
       </div>`, onClose: () => refreshers.delete(refresh) });
     const st = sh.el.querySelector('[data-r="st"]');
@@ -164,12 +162,7 @@ export function createSheets(ctx) {
       const { room, me } = S();
       b.disabled = true;
       try {
-        if (b.dataset.act === 'queue') {
-          const perf = await enqueueSong(songOf(entry));   // 自分より高い人がいれば確認アラート。やめたら null
-          if (!perf) { b.disabled = false; return; }
-          toast(`「${entry.title}」を歌う順番に入れました`);
-        }
-        else { await api.unclaim(room.code, me.id, entryId); toast('推し曲から外しました'); }
+        { await api.unclaim(room.code, me.id, entryId); toast('推し曲から外しました'); }
         sh.close();
       } catch { toast('操作できませんでした。もう一度どうぞ'); b.disabled = false; }
     });

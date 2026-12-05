@@ -1,4 +1,4 @@
-// タブ「推し曲」の隣「みんな」：部屋の要約・メンバー（押すと詳細）・オレウタ争い・同じ歌手・ジャンル
+// タブ「推し曲」の隣「みんな」：部屋の要約・メンバー（押すと詳細）・おはこ争い・同じ歌手・ジャンル
 import { esc, icon, iconTile, avatar } from '/js/util.js';
 import * as sel from '/js/selectors.js';
 import { createDetail } from './detail.js';
@@ -16,7 +16,7 @@ function artistGroups(room) {
   }
   return groups.map((g) => ({ artist: g.entries[0].artist, key: g.entries[0], ids: [...new Set(g.entries.map((e) => e.memberId))] })).filter((g) => g.ids.length >= 2);
 }
-/** オレウタ争い中の曲（2人以上が推し曲にしている曲）：{ song, claims, oreuta } */
+/** おはこ争い中の曲（2人以上が推し曲にしている曲）：{ song, claims, oreuta } */
 function contests(room) {
   const seen = new Set(), out = [];
   for (const j of room.juhachiban) {
@@ -65,7 +65,7 @@ export default {
       put('summary', $('summary'),
         stat(iconTile('users', 'var(--sys-blue)', 'md'), ms.length, '人', 'メンバー') +
         stat(iconTile('list-music', 'var(--sys-green)', 'md'), room.juhachiban.length, '曲', '推し曲の合計') +
-        stat(iconTile('flame', fights.length ? 'var(--sys-orange)' : 'var(--sys-gray)', 'md'), sel.contestedCount(room), '曲', 'オレウタ争い'));
+        stat(iconTile('flame', fights.length ? 'var(--sys-orange)' : 'var(--sys-gray)', 'md'), sel.contestedCount(room), '曲', 'おはこ争い'));
 
       const shownMs = genre ? ms.filter((m) => room.juhachiban.some((e) => e.memberId === m.id && (e.tags || []).includes(genre))) : ms;
       put('mh', $('mh'), `${icon('users', '', 16)}${genre ? `メンバー（${esc(genre)}）` : 'メンバー'}`);
@@ -76,17 +76,17 @@ export default {
         return `<button class="list-row bd-member" type="button" data-m="${esc(m.id)}">
           ${avatar(m)}
           <div class="grow"><div class="bd-name ellipsis">${esc(m.name)}${m.id === me.id ? ' <span class="badge badge--gray">あなた</span>' : ''}</div>
-            <div class="bd-sub">推し曲 ${n}曲 · オレウタ ${crowns}曲</div></div>
+            <div class="bd-sub">推し曲 ${n}曲 · おはこ ${crowns}曲</div></div>
           <span class="list-row__chev" aria-hidden="true">${icon('chevron-right', '', 20)}</span>
         </button>`;
       }).join('') || `<div class="empty bd-none">${icon('search', '', 24)}<p>そのジャンルの推し曲を持つ人はいません</p></div>`);
 
-      put('contests', $('contests'), fights.length ? `${sec('flame', 'オレウタ争い中の曲')}<div class="list">${fights.map((f) => {
+      put('contests', $('contests'), fights.length ? `${sec('flame', 'おはこ争い中の曲')}<div class="list">${fights.map((f) => {
         const who = [...new Set(f.oreuta.map((j) => sel.member(room, j.memberId)?.name).filter(Boolean))].map((n) => esc(n)).join('・');
         const ms2 = [...new Map(f.claims.map((j) => [j.memberId, sel.member(room, j.memberId)])).values()].filter(Boolean);
         return `<div class="list-row bd-fight">${coverHtml(f.song, 250)}
           <div class="grow"><div class="bd-title ellipsis">${esc(f.song.title)}</div><div class="bd-sub ellipsis">${esc(f.song.artist)}</div>
-            <div class="bd-crown">${icon('crown', '', 14)}${who}がオレウタ</div></div>
+            <div class="bd-crown">${icon('crown', '', 14)}${who}のおはこ</div></div>
           <span class="avatar-stack">${ms2.map((m) => avatar(m, 'sm')).join('')}</span></div>`;
       }).join('')}</div>` : '');
 

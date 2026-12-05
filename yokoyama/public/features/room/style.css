@@ -8,7 +8,8 @@
 .rm-glow i:nth-child(1) { width: 260px; height: 260px; left: -70px; top: -50px; background: var(--sys-blue); opacity: 0.26; }
 .rm-glow i:nth-child(2) { width: 240px; height: 240px; right: -80px; top: 70px; background: var(--sys-green); opacity: 0.3; }
 .rm-glow i:nth-child(3) { width: 200px; height: 200px; left: 28%; top: 300px; background: var(--sys-blue); opacity: 0.14; }
-@media (prefers-color-scheme: dark) { .rm-glow i { opacity: 0.2 !important; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rm-glow i { opacity: 0.2 !important; } }
+:root[data-theme="dark"] .rm-glow i { opacity: 0.2 !important; }
 
 .rm-hero { display: grid; gap: 4px; }
 .rm-icon {

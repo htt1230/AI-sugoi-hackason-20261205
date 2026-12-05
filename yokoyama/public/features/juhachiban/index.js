@@ -4,10 +4,10 @@ import { mountSearch } from './search.js';
 import { createSheets } from './sheets.js';
 
 export default {
-  tab: true, order: 2, label: 'おれのうた', key: 'MY 18', css: true,
+  tab: true, order: 2, label: '推し曲', key: 'MY 18', css: true,
   mount(el, ctx) {
     el.innerHTML = `<div class="jb">
-      <h1 class="large-title">おれのうた</h1>
+      <h1 class="large-title">推し曲</h1>
       <p class="footnote jb-quota" data-r="quota"></p>
       <section data-r="mine" class="jb-mine-box"></section>
       <section data-r="search"></section>

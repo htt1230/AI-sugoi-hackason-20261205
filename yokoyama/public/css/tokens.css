@@ -73,9 +73,10 @@
   --hair-strong: 1px solid var(--sys-fill-3);
 }
 
-/* ---- ダークモード（iOS のダークの役割の色） ---- */
+/* ---- ダークモード（iOS のダークの役割の色） ----
+   既定は端末の設定に合わせる。設定タブで「ライト」「ダーク」を選ぶと <html data-theme> で上書きする（js/theme.js） */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --sys-bg: #000000;
     --sys-card: #1c1c1e;
     --sys-card-2: #2c2c2e;
@@ -103,3 +104,32 @@
     --live-soft: rgba(48, 209, 88, 0.18);
   }
 }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --sys-bg: #000000;
+  --sys-card: #1c1c1e;
+  --sys-card-2: #2c2c2e;
+  --sys-fill: rgba(118, 118, 128, 0.24);
+  --sys-fill-2: #2c2c2e;
+  --sys-fill-3: #3a3a3c;
+  --sys-separator: rgba(84, 84, 88, 0.6);
+  --sys-label: #ffffff;
+  --sys-label-2: rgba(235, 235, 245, 0.64);
+  --sys-label-3: rgba(235, 235, 245, 0.32);
+  --sys-green: #30d158;
+  --sys-blue: #0a84ff;
+  --sys-red: #ff453a;
+  --sys-orange: #ff9f0a;
+  --sys-material: rgba(22, 22, 24, 0.8);
+  --sys-glass: rgba(44, 44, 46, 0.72);
+  --sys-glass-edge: rgba(255, 255, 255, 0.12);
+  --sys-toast: rgba(58, 58, 60, 0.92);
+  --sys-shadow-thumb: 0 3px 8px rgba(0, 0, 0, 0.4);
+  --sys-shadow-sheet: 0 -6px 30px rgba(0, 0, 0, 0.5);
+  --sys-dim: rgba(0, 0, 0, 0.5);
+  --sys-sheet: #1c1c1e; /* ダークのシートは地より一段明るく */
+  --av-1: #0a84ff; --av-2: #30d158; --av-3: #ff9f0a; --av-4: #ff375f;
+  --av-5: #bf5af2; --av-6: #40c8e0; --av-7: #5e5ce6; --av-8: #ac8e68;
+  --live-soft: rgba(48, 209, 88, 0.18);
+}
+:root[data-theme="light"] { color-scheme: light; }

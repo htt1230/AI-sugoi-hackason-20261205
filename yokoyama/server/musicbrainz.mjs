@@ -52,6 +52,12 @@ const KARAOKE = /[([（]\s*(?:original karaoke|karaoke|instrumental|オリジナ
 const REMIX = /remix|\bmix\)|re-?recording|リミックス/i; // 原曲を上に出すため少し下げる
 
 function searchQuery(title, artist) {
+  // 空白で区切った複数語（例：「曲名 歌手名」）は、語ごとに曲名か歌手のどちらかに当たればよい AND 条件にする
+  const words = artist ? [] : title.split(' ').filter(Boolean);
+  if (words.length > 1) {
+    const each = words.map((w) => `(recording:${phrase(w)}^3 OR artist:${phrase(w)} OR artistname:${phrase(w)})`).join(' AND ');
+    return `(${each}) OR ((${each}) AND country:JP^2 AND primarytype:single^2)`;
+  }
   const term = phrase(title);
   const name = phrase(artist || title);
   const credits = `(artist:${name} OR artistname:${name})`;
@@ -83,6 +89,7 @@ export async function searchRecordings(q, artist = '') {
     const rel = (r.releases || []).find((x) => x.status === 'Official' && !LIVE.test(x.title)) || (r.releases || [])[0];
     candidates.push({
       rank: Number(r.score || 0) + (title === input ? 35 : 0) - (live ? 12 : 0) - (REMIX.test(r.title) ? 15 : 0),
+      releaseCount: (r.releases || []).length,
       artistKey: credit.map((c) => c.artist?.id || normalize(c.name || '')).join('|'),
       item: {
         mbid: r.id,
@@ -98,6 +105,13 @@ export async function searchRecordings(q, artist = '') {
       },
     });
   }
+  // 有名な方を上げる：同じ曲名・同じ歌手の recording の数と収録リリースの数が多いほど加点（最大 +25）
+  const pop = new Map();
+  for (const c of candidates) {
+    c.groupKey = normalize(c.item.title) + '|' + c.artistKey;
+    pop.set(c.groupKey, (pop.get(c.groupKey) || 0) + 1 + c.releaseCount);
+  }
+  for (const c of candidates) c.rank += Math.min(25, 5 * Math.log2(1 + pop.get(c.groupKey)));
   candidates.sort((a, b) => b.rank - a.rank);
   // 同じ曲・同じ歌手の重複（別テイク・別収録）をまとめる
   const seen = new Set();

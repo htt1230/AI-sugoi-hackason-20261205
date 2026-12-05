@@ -1,4 +1,4 @@
-// 最初の画面：オレウタの説明・部屋をつくる／コードで入る・見本の部屋・最近の部屋。?room=XXXX で開くと「招待されています」になる。
+// 最初の画面：おはこの説明・部屋をつくる／コードで入る・見本の部屋・最近の部屋。?room=XXXX で開くと「招待されています」になる。
 // タブもナビバーも出ない画面。入力欄は一度だけ作り、モードの切り替えでは表示と文字だけを変える（入力を壊さない）。
 import { esc, icon, iconTile } from '../../js/util.js';
 import { loadHistory, forget } from './history.js';
@@ -8,8 +8,7 @@ const cleanCode = (s) => String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '')
 
 const POINTS = [
   { ic: 'list-music', color: 'var(--sys-blue)', t: '推し曲を集める', s: '好きな曲を、みんなで持ち寄ります。' },
-  { ic: 'crown', color: 'var(--sys-orange)', t: 'オレウタが決まる', s: '同じ曲なら、いちばん歌える人がオレウタです。' },
-  { ic: 'audio-lines', color: 'var(--sys-green)', t: '歌ったらみんなで採点', s: '歌い終わったら、点数とひとことを送ります。' },
+  { ic: 'crown', color: 'var(--sys-orange)', t: 'おはこが決まる', s: '同じ曲なら、いちばん歌える人の「おはこ」になります。' },
 ];
 
 export default {
@@ -25,7 +24,7 @@ export default {
         <header class="rm-hero">
           <div class="rm-icon">${icon('mic-vocal', '', 40)}</div>
           <h1 class="large-title">オレウタ</h1>
-          <p class="subhead rm-sub"><span>みんなの推し曲を集めて、</span><span>いちばん歌える人がその曲のオレウタ。</span><span>歌ったらみんなで採点。</span></p>
+          <p class="subhead rm-sub"><span>みんなの推し曲を集めて、</span><span>いちばん歌える人の「おはこ」が決まる。</span></p>
         </header>
 
         <section class="list rm-glass rm-points">
