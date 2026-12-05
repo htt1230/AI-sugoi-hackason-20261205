@@ -116,6 +116,11 @@ button.list-row:active { background: var(--sys-fill-2); }
 /* オレウタ（その曲をいちばん歌える人の称号）：橙の塗り＋王冠 */
 .badge--oreuta { background: var(--sys-orange); color: #fff; }
 .badge--gray { background: var(--sys-fill); color: var(--sys-label-2); }
+.badge--lv5 { background: rgba(255, 149, 0, 0.16); color: var(--sys-orange); }
+.badge--lv4 { background: rgba(52, 199, 89, 0.14); color: var(--lv-green); }
+.badge--lv3 { background: rgba(0, 122, 255, 0.1); color: var(--sys-blue); }
+.badge--lv2 { background: rgba(88, 86, 214, 0.12); color: var(--lv-indigo); }
+.badge--lv1 { background: var(--sys-fill); color: var(--sys-label-2); }
 .badge--red { background: rgba(255, 59, 48, 0.12); color: var(--sys-red); }
 
 /* チャンネル番号（前の版の名残。小さな灰色の札として残す） */

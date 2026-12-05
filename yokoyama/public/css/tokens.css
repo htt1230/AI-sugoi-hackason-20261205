@@ -1,6 +1,7 @@
 /* 共有の見た目の値（契約）。iOS の標準の色の「役割」に合わせた値（参考：TempUploader、Apple HIG）。
    色は直書きせず、必ずこの変数を使う。ダークモードは下の @media で値だけが切り替わる。 */
 :root {
+  --lv-green: #248a3d; --lv-indigo: #5856d6; /* 段階のバッジの文字色（読みやすい濃さ） */
   color-scheme: light dark;
 
   /* ---- iOS の役割の色（ライト） ---- */
@@ -102,6 +103,7 @@
     --av-1: #0a84ff; --av-2: #30d158; --av-3: #ff9f0a; --av-4: #ff375f;
     --av-5: #bf5af2; --av-6: #40c8e0; --av-7: #5e5ce6; --av-8: #ac8e68;
     --live-soft: rgba(48, 209, 88, 0.18);
+    --lv-green: #30d158; --lv-indigo: #7d7aff;
   }
 }
 :root[data-theme="dark"] {
@@ -131,5 +133,6 @@
   --av-1: #0a84ff; --av-2: #30d158; --av-3: #ff9f0a; --av-4: #ff375f;
   --av-5: #bf5af2; --av-6: #40c8e0; --av-7: #5e5ce6; --av-8: #ac8e68;
   --live-soft: rgba(48, 209, 88, 0.18);
+    --lv-green: #30d158; --lv-indigo: #7d7aff;
 }
 :root[data-theme="light"] { color-scheme: light; }

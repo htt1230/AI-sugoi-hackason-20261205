@@ -13,11 +13,11 @@ export function avatar(member, size = '') {
 
 /** 「どれくらい歌える？」の段階（ebina のおはこの「どれくらい聴く？」から取り込み）。十八番の level に入る */
 export const LEVELS = [
-  { v: 5, label: 'バッチリ', cls: 'badge--gold' },
-  { v: 4, label: '得意', cls: 'badge--blue' },
-  { v: 3, label: 'ふつう', cls: 'badge--blue' },
-  { v: 2, label: 'うろ覚え', cls: 'badge--gray' },
-  { v: 1, label: '練習中', cls: 'badge--gray' },
+  { v: 5, label: 'バッチリ', cls: 'badge--lv5' },
+  { v: 4, label: '得意', cls: 'badge--lv4' },
+  { v: 3, label: 'ふつう', cls: 'badge--lv3' },
+  { v: 2, label: 'うろ覚え', cls: 'badge--lv2' },
+  { v: 1, label: '練習中', cls: 'badge--lv1' },
 ];
 export const levelBadge = (v) => { const l = LEVELS.find((x) => x.v === Number(v)); return l ? `<span class="badge ${l.cls}">${l.label}</span>` : ''; };
 
