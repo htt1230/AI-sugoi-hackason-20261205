@@ -57,19 +57,8 @@ function renderTabs() {
 }
 tabsEl.addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) show(b.dataset.id); });
 
-function renderTop() {
-  const { room } = store.state;
-  if (!room) { topbar.innerHTML = ''; return; }
-  const count = Object.keys(room.members).length;
-  // 招待と自分のアイコンは設定タブへ移した（オーナー決定）。上の帯は部屋の名前だけ
-  topbar.innerHTML = `
-    <div class="nav__left"></div>
-    <div class="nav__center">
-      <div class="nav__title ellipsis">${escapeHtml(room.name)}</div>
-      <div class="nav__sub ellipsis">${count}人 · コード ${room.code}</div>
-    </div>
-    <div class="nav__right"></div>`;
-}
+// 上の帯は使わない（オーナー決定：招待・プロフィールは設定タブへ、部屋の名前とコードも外した）。#topbar:empty で隠れる
+function renderTop() { topbar.innerHTML = ''; }
 
 function show(id) {
   const mod = mods.find((m) => m.id === id);
