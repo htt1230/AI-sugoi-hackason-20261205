@@ -2,6 +2,7 @@
 import { esc, icon, levelBadge } from '/js/util.js';
 import { juhachibanOf } from '/js/selectors.js';
 import { coverUrl } from '/js/api.js';
+import { enqueueSong } from '/js/queue.js';
 
 const songOf = (x) => ({ mbid: x.mbid ?? null, title: x.title, artist: x.artist, artistMbid: x.artistMbid ?? null,
   releaseId: x.releaseId ?? null, lengthMs: x.lengthMs ?? null, year: x.year ?? null, tags: x.tags || [] });
@@ -44,9 +45,12 @@ export function createAdd(host, ctx) {
     const st = ctx.store.state;
     btn && (btn.disabled = true);
     try {
-      await ctx.api.enqueue(st.room.code, st.me.id, songOf(song));
-      ctx.toast(`「${song.title}」を順番に入れました`);
-      ctx.store.emit('pulse', { kind: 'claimed', strength: 0.6 });
+      // 他の人の方がよく歌う曲なら「○○さんのおはこです。それでも入れますか？」と確かめる（js/queue.js）
+      const perf = await enqueueSong(songOf(song), st.me.id);
+      if (perf) {
+        ctx.toast(`「${song.title}」を順番に入れました`);
+        ctx.store.emit('pulse', { kind: 'claimed', strength: 0.6 });
+      }
     } catch { ctx.toast('順番に入れられませんでした'); }
     btn && (btn.disabled = false);
   }
