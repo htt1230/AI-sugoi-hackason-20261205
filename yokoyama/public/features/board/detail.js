@@ -1,5 +1,6 @@
 // メンバーの詳細（シート）：大きなアイコン・名前・その人の推し曲（オレウタのバッジ付き）。自分以外の曲には「リクエスト」
 import { esc, icon, avatar, openSheet, levelBadge } from '/js/util.js';
+import { enqueueSong } from '/js/queue.js';
 import * as sel from '/js/selectors.js';
 import { coverHtml, songOf } from './cover.js';
 
@@ -44,7 +45,8 @@ export function createDetail(ctx) {
       if (!entry) return;
       b.disabled = true;
       try {
-        await api.enqueue(room.code, m.id, songOf(entry));
+        const perf = await enqueueSong(songOf(entry), m.id);   // その曲を m より高い段階で持つ人がいれば確認アラート
+        if (!perf) { b.disabled = false; return; }
         toast(`${m.name}さんの推し曲をリクエストしました`);
         b.innerHTML = `${icon('check', '', 16)}リクエスト済み`;
       } catch { toast('リクエストできませんでした'); b.disabled = false; }

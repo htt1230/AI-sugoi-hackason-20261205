@@ -37,7 +37,7 @@ export function actionHtml(st) {
 export function oreutaNote(room, me, song, level) {
   const others = sel.claimsOf(room, song).filter((j) => j.memberId !== me.id);
   const mk = (kind, text) => ({ kind, html: `<span class="jb-note jb-note--${kind}">${icon('crown', '', 16)}<span>${text}</span></span>` });
-  if (!others.length) return mk('win', 'まだだれも登録していません。あなたがオレウタです');
+  if (!others.length) return { kind: 'none', html: '' };   // ほかにだれも登録していない曲は表示なし
   const topLv = others[0].level ?? 4;
   const who = names(others.filter((j) => (j.level ?? 4) === topLv), room);
   if (level > topLv) return mk('win', 'この段階ならあなたがオレウタです');

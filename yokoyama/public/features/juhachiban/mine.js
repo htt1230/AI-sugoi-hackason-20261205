@@ -25,7 +25,7 @@ export function mountMine(host, onOpen) {
               <div class="grow"><div class="jb-title ellipsis">${esc(e.title)}</div><div class="jb-sub ellipsis">${esc(e.artist)}</div><div class="jb-note-box">${n.html}</div></div>
               ${levelBadge(e.level)}
             </button>`).join('')}</div>`
-        : `<div class="card empty jb-empty">${iconTile('list-music', 'var(--sys-blue)', 'lg')}<p class="headline">まだ推し曲がありません</p><p>下の「曲をさがす」から、いつも歌う曲を追加します。</p></div>`);
+        : `<div class="card empty jb-empty">${iconTile('list-music', 'var(--sys-blue)', 'lg')}<p class="headline">まだ曲がありません</p><p>下の「曲をさがす」から、いつも歌う曲を追加します。</p></div>`);
     },
   };
 }

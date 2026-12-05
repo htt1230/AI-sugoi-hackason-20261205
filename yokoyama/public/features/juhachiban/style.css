@@ -59,7 +59,19 @@
 .jb-sk i + i { width: 38%; height: 10px; }
 
 /* ---- シート ---- */
-.jb-levels { display: flex; flex-wrap: wrap; gap: 8px; }
+/* どれくらい歌える？のスライダー（iOS のスライダー：細い溝、青く満ちる、白い丸のつまみ） */
+.jb-slider { padding: 14px 16px 12px; background: var(--sys-card); border-radius: var(--r-m); }
+.jb-slider__name { font-size: var(--fs-title); font-weight: 700; line-height: 1.3; text-align: center; margin-bottom: 6px; }
+.jb-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; --pos: calc(14px + (100% - 28px) * var(--f, 0.75)); touch-action: pan-y; }
+.jb-range:focus { outline: none; }
+.jb-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--sys-blue) var(--pos), var(--sys-fill-2) var(--pos)); }
+.jb-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; border: 0; background: var(--sys-card); box-shadow: var(--sys-shadow-thumb); transition: transform var(--dur-fast) var(--ease-out); }
+.jb-range:active::-webkit-slider-thumb { transform: scale(1.08); }
+.jb-range::-moz-range-track { height: 4px; border-radius: 2px; background: var(--sys-fill-2); }
+.jb-range::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--sys-blue); }
+.jb-range::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--sys-card); box-shadow: var(--sys-shadow-thumb); }
+.jb-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--sys-blue); outline-offset: 2px; }
+.jb-slider__ends { display: flex; justify-content: space-between; margin-top: -2px; font-size: var(--fs-cap); color: var(--sys-label-2); }
 .jb-sheet-st { min-height: 24px; margin: 14px 2px 0; }
 .jb-sheet-foot { margin-top: 18px; }
 .sheet .section-header:first-child { margin-top: 18px; }
