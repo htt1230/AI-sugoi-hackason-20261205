@@ -5,6 +5,13 @@ import { FEATURES } from '../features/registry.js';
 import { esc, icon, avatar } from './util.js';
 
 const TAB_ICONS = { stage: 'mic-vocal', juhachiban: 'list-music', board: 'users', records: 'trophy' };
+// タブの並びと名前（オーナーの決定：自分の曲のリスト「おれのうた」が最初に見る画面。採点・歌う曲の変更は主役ではないので後ろへ）
+const TAB_META = {
+  juhachiban: { order: 1, label: 'おれのうた' },
+  board: { order: 2, label: 'みんな' },
+  stage: { order: 3, label: 'ステージ' },
+  records: { order: 4, label: '記録' },
+};
 
 const $ = (s) => document.querySelector(s);
 const view = $('#view'), tabsEl = $('#tabs'), topbar = $('#topbar'), toastEl = $('#toast'), bgEl = $('#bg');
@@ -103,7 +110,7 @@ async function main() {
     import(`../features/${id}/index.js`).then((m) => ({ id, mod: m.default })).catch((e) => { console.error(`feature ${id} failed`, e); return null; })));
   for (const x of loaded) {
     if (!x) continue;
-    mods.push({ id: x.id, order: 99, ...x.mod });
+    mods.push({ id: x.id, order: 99, ...x.mod, ...(TAB_META[x.id] || {}) });
     if (x.mod.css) loadCss(x.id);
   }
   // 背景など「画面ではない常駐の機能」
