@@ -48,26 +48,27 @@ function applyRoom(room) {
 }
 api.onRoom = applyRoom;
 
-// Vercel でも動くように SSE ではなく 1.5秒ごとのポーリング（変わっていなければ中身は来ない）。画面が隠れている間は止める
-const POLL_MS = 1500;
+// Vercel でも動くように SSE ではなく 1.5秒ごとのポーリング（変わっていなければ中身は来ない）。
+// パソコンのブラウザは、ほかのウィンドウに隠れただけでも「非表示」になるので止めない。非表示の間は 5 秒ごとに間引く
+const POLL_MS = 1500, POLL_HIDDEN_MS = 5000;
 let pollTimer = null;
 let pollCode = null;
-function connect(code) {
+function connect(code, now = false) {
   pollCode = code;
   clearTimeout(pollTimer);
   const tick = async () => {
     if (pollCode !== code) return;
-    if (!document.hidden) {
-      try {
-        const r = await api.getRoom(code, state.room?.updatedAt);
-        if (r.room) applyRoom(r.room);
-      } catch {}
-    }
-    if (pollCode === code) pollTimer = setTimeout(tick, POLL_MS);
+    try {
+      const r = await api.getRoom(code, state.room?.updatedAt);
+      if (r.room) applyRoom(r.room);
+    } catch {}
+    if (pollCode === code) pollTimer = setTimeout(tick, document.hidden ? POLL_HIDDEN_MS : POLL_MS);
   };
-  pollTimer = setTimeout(tick, POLL_MS);
+  pollTimer = setTimeout(tick, now ? 0 : POLL_MS);
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && pollCode) connect(pollCode); });
+// 画面に戻った・ウィンドウを前に出したときは、すぐ取りに行く
+document.addEventListener('visibilitychange', () => { if (!document.hidden && pollCode) connect(pollCode, true); });
+window.addEventListener('focus', () => { if (pollCode) connect(pollCode, true); });
 
 // 他の人の操作も背景に響かせるため、更新の差分から出来事を拾う
 function diffPulse(prev, next) {
