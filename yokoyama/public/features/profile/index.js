@@ -1,7 +1,9 @@
-// プロフィールのシート：自分のアイコン・名前の変更・別の名前で入り直す・招待用の QR・最近の部屋の切り替え・部屋を出る。
+// プロフィールのシート：自分のアイコン・成績・名前の変更・別の名前で入り直す・招待用の QR・最近の部屋の切り替え・部屋を出る。
 // 上の帯の自分のアイコン（store.emit('profile:open')）で開く。常駐機能なので、入室を見て「最近の部屋」を記録する役もここ。
-import { esc, icon, avatar, openSheet } from '../../js/util.js';
+import { esc, icon, iconTile, avatar, openSheet } from '../../js/util.js';
 import { loadHistory, remember, forget } from '../room/history.js';
+import { recentRow } from '../room/recent.js';
+import { members, juhachibanOf, isOreuta, history } from '../../js/selectors.js';
 
 export default {
   ambient: true, overlay: true, css: true,
@@ -9,17 +11,28 @@ export default {
     let sheet = null;       // { close, refresh }
     let rememberedSig = '';
 
-    // 入室を記録（コード・部屋名・自分の名前が変わったときだけ）
+    // 入室を記録（コード・部屋名・自分の名前・メンバーが変わったときだけ）
     function record({ room, me }) {
       if (!room || !me) return;
-      const sig = `${room.code}|${room.name}|${me.name}`;
+      const people = members(room).map((m) => ({ name: m.name, channel: m.channel }));
+      const sig = `${room.code}|${room.name}|${me.name}|${people.map((p) => p.name).join(',')}`;
       if (sig === rememberedSig) return;
       rememberedSig = sig;
-      remember({ code: room.code, name: room.name, memberName: me.name });
+      remember({ code: room.code, name: room.name, memberName: me.name, people });
     }
 
-    const chev = `<span class="list-row__chev">${icon('chevron')}</span>`;
-    const row = (act, label, extra = '') => `<button class="list-row" type="button" data-act="${act}" id="pf-r-${act}"><span class="grow">${label}</span>${extra}${chev}</button>`;
+    const chev = `<span class="list-row__chev">${icon('chevron-right', '', 16)}</span>`;
+    const row = (act, tile, label, extra = '') => `<button class="list-row" type="button" data-act="${act}" id="pf-r-${act}">${tile}<span class="grow"><span class="pf-t">${label}</span></span>${extra}${chev}</button>`;
+
+    // 自分の成績：推し曲・オレウタ・歌った曲
+    function stats(room, me) {
+      const mine = juhachibanOf(room, me.id);
+      return [
+        ['推し曲', mine.length],
+        ['オレウタ', mine.filter((j) => isOreuta(room, j)).length],
+        ['歌った曲', history(room).filter((p) => p.memberId === me.id).length],
+      ];
+    }
 
     function open() {
       const { room, me } = store.state;
@@ -32,13 +45,14 @@ export default {
         onClose: () => { if (sheet?.close === close) sheet = null; },
         html: `<div class="pf">
           <div class="pf-head"><span id="pf-av"></span><div class="pf-name" id="pf-name"></div><div class="footnote ellipsis" id="pf-room"></div></div>
+          <div class="pf-stats card" id="pf-stats"></div>
           <div class="list" id="pf-list">
-            ${row('rename', '名前を変更', '<span class="pf-val ellipsis" id="pf-val"></span>')}
-            ${row('switch', '別の名前で入り直す')}
-            ${row('qr', '招待用の QR を表示')}
+            ${row('rename', iconTile('pencil', 'var(--sys-gray)'), '名前を変更', '<span class="pf-val ellipsis" id="pf-val"></span>')}
+            ${row('switch', iconTile('repeat', 'var(--sys-orange)'), '別の名前で入り直す')}
+            ${row('qr', iconTile('qr-code', 'var(--sys-blue)'), '招待用の QR を表示')}
           </div>
           <div id="pf-recent"></div>
-          <button class="btn btn--danger btn--block pf-leave" id="pf-leave" type="button">部屋を出る</button>
+          <div class="list pf-leave"><button class="list-row" type="button" id="pf-leave">${iconTile('log-out', 'var(--sys-red)')}<span class="grow"><span class="pf-t pf-red">部屋を出る</span></span></button></div>
         </div>`,
       });
       const $ = (s) => body.querySelector(s);
@@ -50,15 +64,13 @@ export default {
         $('#pf-av').innerHTML = avatar(m, 'lg');
         $('#pf-name').textContent = m.name;
         $('#pf-room').textContent = `${r.name}・${r.code}`;
+        $('#pf-stats').innerHTML = stats(r, m).map(([k, v]) => `<div class="pf-stat"><span class="pf-stat__n num">${v}</span><span class="caption">${k}</span></div>`).join('');
         const val = $('#pf-val'); if (val) val.textContent = m.name;
         const others = loadHistory().filter((h) => h.code !== r.code);
         const sig = JSON.stringify(others);
         if (sig !== recentSig) {
           recentSig = sig;
-          $('#pf-recent').innerHTML = others.length ? `<h3 class="section-header">最近の部屋</h3><div class="list">${others.map((h) => `
-            <button class="list-row" type="button" data-code="${esc(h.code)}" data-name="${esc(h.memberName)}">
-              <span class="grow"><span class="pf-t ellipsis">${esc(h.name)}</span><span class="footnote ellipsis"><span class="num">${esc(h.code)}</span>・${esc(h.memberName)}</span></span>${chev}
-            </button>`).join('')}</div>` : '';
+          $('#pf-recent').innerHTML = others.length ? `<h3 class="section-header">最近の部屋</h3><div class="list">${others.map(recentRow).join('')}</div>` : '';
         }
       }
 

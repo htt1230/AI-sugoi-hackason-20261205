@@ -1,4 +1,4 @@
-// 曲を入れる：自分の十八番からワンタップ（.list の行の「＋」）／MusicBrainz の簡易検索（500ms 待ってから、連打しない）。
+// 曲を入れる：自分の推し曲からワンタップ（.list の行の「＋」）／MusicBrainz の簡易検索（500ms 待ってから、連打しない）。
 import { esc, icon, levelBadge } from '/js/util.js';
 import { juhachibanOf } from '/js/selectors.js';
 import { coverUrl } from '/js/api.js';
@@ -6,17 +6,24 @@ import { coverUrl } from '/js/api.js';
 const songOf = (x) => ({ mbid: x.mbid ?? null, title: x.title, artist: x.artist, artistMbid: x.artistMbid ?? null,
   releaseId: x.releaseId ?? null, lengthMs: x.lengthMs ?? null, year: x.year ?? null, tags: x.tags || [] });
 
-/** 小さなジャケット（無ければ淡い面に音符） */
+/** 曲名から --av-1..8 のどれかを選ぶ（ジャケットの無い曲の面に薄く色を付ける） */
+export function tintOf(key) {
+  let h = 0;
+  for (const c of String(key || '')) h = (h * 31 + c.codePointAt(0)) >>> 0;
+  return `var(--av-${(h % 8) + 1})`;
+}
+
+/** 小さなジャケット（無ければ曲ごとの淡い色の面にレコードのアイコン） */
 export function thumb(song, cls = 'ad-thumb') {
   const url = coverUrl(song.releaseId, 250);
-  return `<span class="${cls}">${icon('music')}${url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+  return `<span class="${cls}" style="--tint: ${tintOf(song.title)}">${icon('disc-3', '', 20)}${url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
 }
 
 const row = (attr, song, sub) => `
   <button class="list-row ad-row" type="button" ${attr} style="--sep-inset: 68px">
     ${thumb(song)}
     <span class="grow"><span class="ad-t ellipsis">${esc(song.title)}</span><span class="ad-a ellipsis">${sub}</span></span>
-    <span class="ad-plus" aria-hidden="true">${icon('plus')}</span>
+    <span class="ad-plus" aria-hidden="true">${icon('plus', '', 20)}</span>
   </button>`;
 
 export function createAdd(host, ctx) {
@@ -88,7 +95,7 @@ export function createAdd(host, ctx) {
       mineEl.innerHTML = mine.length
         ? `<div class="list">${mine.map((j) => row(`data-j="${esc(j.id)}"`, j, `${esc(j.artist)} ${levelBadge(j.level)}`)).join('')}</div>`
         : `<div class="list"><button class="list-row" type="button" data-go="juhachiban">
-             <span class="grow footnote">十八番がまだありません。登録すると、ここからワンタップで入れられます</span>
+             <span class="grow footnote">推し曲がまだありません。登録すると、ここからワンタップで入れられます</span>
              <span class="list-row__chev" aria-hidden="true">›</span></button></div>`;
     },
     destroy() { clearTimeout(timer); host.innerHTML = ''; },

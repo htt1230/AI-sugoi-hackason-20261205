@@ -14,7 +14,7 @@
 }
 .iv-actions { display: flex; gap: 10px; }
 .iv-actions .btn { flex: 1; }
-.iv-actions .btn svg { width: 18px; height: 18px; }
+.iv-actions .btn { gap: 8px; }
 .iv .section-header { margin: 10px 0 0; }
 .iv-guide .grow { display: grid; gap: 1px; }
 .iv-g1 { font-size: var(--fs-sub); font-weight: 600; }

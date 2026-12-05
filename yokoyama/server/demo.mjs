@@ -13,6 +13,8 @@ const SONGS = [
   [3, '白日', 'King Gnu'],
   [3, '天体観測', 'BUMP OF CHICKEN'],
   [2, '群青', 'YOASOBI'],
+  [0, '夜に駆ける', 'YOASOBI'],
+  [3, 'マリーゴールド', 'あいみょん'],
 ];
 
 export function resetDemo() {
@@ -24,7 +26,7 @@ export function resetDemo() {
     return id;
   });
   const song = ([, title, artist, mbid = null, releaseId = null]) => ({ mbid, title, artist, artistMbid: null, releaseId, lengthMs: null, year: null, tags: GENRES[artist] || [] });
-  const juhachiban = SONGS.map((s, i) => ({ id: `dj${i}`, memberId: ids[s[0]], ...song(s), level: [5, 4, 5, 3, 4, 5, 4, 2, 3][i] ?? 4, createdAt: now - 3000e3 + i }));
+  const juhachiban = SONGS.map((s, i) => ({ id: `dj${i}`, memberId: ids[s[0]], ...song(s), level: [5, 4, 5, 3, 4, 5, 4, 2, 3, 3, 5][i] ?? 4, createdAt: now - 3000e3 + i }));
   const done = (i, singer, s, scores, mins) => ({
     id: `dp${i}`, memberId: ids[singer], song: song(s), state: 'done',
     createdAt: now - mins * 60e3, startedAt: now - mins * 60e3, endedAt: now - (mins - 4) * 60e3,

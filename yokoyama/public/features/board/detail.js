@@ -1,10 +1,10 @@
-// メンバーの詳細（シート）：大きなアイコン・名前・その人の十八番。自分以外の曲には「リクエスト」
-import { esc, avatar, openSheet, levelBadge } from '/js/util.js';
+// メンバーの詳細（シート）：大きなアイコン・名前・その人の推し曲（オレウタのバッジ付き）。自分以外の曲には「リクエスト」
+import { esc, icon, avatar, openSheet, levelBadge } from '/js/util.js';
 import * as sel from '/js/selectors.js';
 import { coverHtml, songOf } from './cover.js';
 
 const entriesOf = (room, id) => sel.juhachibanOf(room, id).sort((a, b) => a.createdAt - b.createdAt);
-const sigOf = (room, id) => entriesOf(room, id).map((e) => `${e.id}:${e.level}`).join('|') + (sel.singing(room)?.memberId === id ? '|on' : '');
+const sigOf = (room, id) => entriesOf(room, id).map((e) => `${e.id}:${e.level}:${sel.isOreuta(room, e)}`).join('|') + (sel.singing(room)?.memberId === id ? '|on' : '');
 
 export function createDetail(ctx) {
   const { api, store, toast } = ctx;
@@ -19,16 +19,16 @@ export function createDetail(ctx) {
     const rows = entries.map((e) => `
       <div class="list-row bd-song">
         ${coverHtml(e, 250)}
-        <div class="grow"><div class="bd-title ellipsis">${esc(e.title)}</div><div class="bd-sub ellipsis">${esc(e.artist)}</div><div class="bd-lv">${levelBadge(e.level)}</div></div>
-        ${isMe ? '' : `<button class="btn btn--sm" type="button" data-req="${esc(e.id)}">リクエスト</button>`}
+        <div class="grow"><div class="bd-title ellipsis">${esc(e.title)}</div><div class="bd-sub ellipsis">${esc(e.artist)}</div><div class="bd-lv">${levelBadge(e.level)}${sel.isOreuta(room, e) ? `<span class="badge badge--oreuta">${icon('crown', '', 14)}オレウタ</span>` : ''}</div></div>
+        ${isMe ? '' : `<button class="btn btn--sm" type="button" data-req="${esc(e.id)}">${icon('hand-heart', '', 16)}リクエスト</button>`}
       </div>`).join('');
     return `<div class="bd-hero">
         ${avatar(m, 'lg')}
         <div class="bd-hero__name">${esc(m.name)}${isMe ? ' <span class="badge badge--gray">あなた</span>' : ''}</div>
-        <div class="bd-sub">${onair ? '<span class="onair">歌唱中</span>' : `十八番 ${entries.length}曲 · ${st?.avg != null ? `平均 ${st.avg.toFixed(1)}点` : 'まだ採点なし'}`}</div>
+        <div class="bd-sub">${onair ? '<span class="onair">歌唱中</span>' : `推し曲 ${entries.length}曲 · ${st?.avg != null ? `平均 ${st.avg.toFixed(1)}点` : 'まだ採点なし'}`}</div>
       </div>
-      <span class="section-header">${esc(m.name)}さんの十八番</span>
-      ${entries.length ? `<div class="list">${rows}</div>` : '<div class="card empty">まだ十八番がありません</div>'}`;
+      <span class="section-header sec">${icon('star', '', 16)}${esc(m.name)}さんの推し曲</span>
+      ${entries.length ? `<div class="list">${rows}</div>` : '<div class="card empty">まだ推し曲がありません</div>'}`;
   }
 
   function open(memberId) {
@@ -45,8 +45,8 @@ export function createDetail(ctx) {
       b.disabled = true;
       try {
         await api.enqueue(room.code, m.id, songOf(entry));
-        toast(`${m.name}さんの十八番をリクエストしました`);
-        b.textContent = 'リクエスト済み';
+        toast(`${m.name}さんの推し曲をリクエストしました`);
+        b.innerHTML = `${icon('check', '', 16)}リクエスト済み`;
       } catch { toast('リクエストできませんでした'); b.disabled = false; }
     });
   }

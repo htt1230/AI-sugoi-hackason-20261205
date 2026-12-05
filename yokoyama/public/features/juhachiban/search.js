@@ -1,5 +1,5 @@
 // 曲の検索。入力欄は作り直さず、結果の行の被り表示だけ 1.5 秒ごとに差分で直す
-import { esc } from '/js/util.js';
+import { esc, icon } from '/js/util.js';
 import * as sel from '/js/selectors.js';
 import { coverHtml, songOf } from './cover.js';
 import { statusOf, statusHtml, actionHtml } from './status.js';
@@ -13,12 +13,12 @@ export function mountSearch(host, ctx, sheets) {
   const { api, store } = ctx;
   const skeleton = Array.from({ length: 5 }, () => '<div class="list-row jb-sk"><span class="jb-cover"></span><div class="grow"><i></i><i></i></div></div>').join('');
   host.innerHTML = `
-    <span class="section-header">曲をさがす</span>
+    <span class="section-header sec">${icon('search', '', 16)}曲をさがす</span>
     <input class="field field--search" data-f="title" type="text" placeholder="曲名または歌手名（例：traveling）" autocomplete="off" enterkeyhint="search" maxlength="80" aria-label="曲名または歌手名">
     <input class="field jb-artist" data-f="artist" type="text" placeholder="歌手名" autocomplete="off" enterkeyhint="search" maxlength="80" aria-label="歌手名で絞り込む" hidden>
     <div class="jb-tools">
-      <button class="link jb-tool" type="button" data-act="narrow">歌手名で絞り込む</button>
-      <button class="link jb-tool" type="button" data-act="manual">手入力で追加</button>
+      <button class="link jb-tool" type="button" data-act="narrow">${icon('mic-vocal', '', 16)}<span>歌手名で絞り込む</span></button>
+      <button class="link jb-tool" type="button" data-act="manual">${icon('pencil', '', 16)}<span>手入力で追加</span></button>
     </div>
     <div class="jb-results" data-r="results" aria-live="polite"></div>
     <p class="footnote jb-credit">楽曲データ <a class="link" href="https://musicbrainz.org/" target="_blank" rel="noopener">MusicBrainz</a></p>`;
@@ -33,11 +33,11 @@ export function mountSearch(host, ctx, sheets) {
   // ---- 表示 ----
   function renderIdle() {
     phase = 'idle'; rows = [];
-    results.innerHTML = `<div class="jb-hint"><p class="footnote">曲名か歌手名を入れると探します。追加の前に、ほかの人と被っていないかも分かります。</p>
+    results.innerHTML = `<div class="jb-hint"><p class="footnote">${icon('sparkles', '', 16)}<span>曲名か歌手名を入れると探します。ほかの人の推し曲やオレウタも分かります。</span></p>
       <div class="jb-chips">${EXAMPLES.map((t) => `<button class="chip" type="button" data-example="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
   }
   function renderSkeleton() { phase = 'loading'; results.classList.remove('is-stale'); results.innerHTML = `<div class="list" aria-busy="true">${skeleton}</div>`; }
-  function renderMessage(html) { results.classList.remove('is-stale'); results.innerHTML = `<div class="card jb-msg">${html}</div>`; }
+  function renderMessage(html) { results.classList.remove('is-stale'); results.innerHTML = `<div class="card jb-msg"><span class="jb-msg__ic">${icon('search', '', 24)}</span>${html}</div>`; }
 
   const rowHtml = (r, i) => {
     const st = statusOf(S().room, S().me, r);
@@ -130,7 +130,7 @@ export function mountSearch(host, ctx, sheets) {
     if (!t) return;
     if (t.dataset.example) { title.value = t.dataset.example; artist.value = ''; clearTimeout(timer); go(); return; }
     const act = t.dataset.act;
-    if (act === 'narrow') { artist.hidden = !artist.hidden; t.textContent = artist.hidden ? '歌手名で絞り込む' : '絞り込みを閉じる'; if (!artist.hidden) artist.focus(); }
+    if (act === 'narrow') { artist.hidden = !artist.hidden; t.lastElementChild.textContent = artist.hidden ? '歌手名で絞り込む' : '絞り込みを閉じる'; if (!artist.hidden) artist.focus(); }
     else if (act === 'manual') sheets.openManual({ title: title.value.trim(), artist: artist.value.trim() });
     else if (act === 'more') showMore();
     else if (act === 'retry') { shownKey = ''; go(); }

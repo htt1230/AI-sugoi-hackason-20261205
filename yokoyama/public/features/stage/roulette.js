@@ -1,5 +1,5 @@
 // 次の人ルーレット（シート）。メンバーのアイコンが並び、選ばれている印が順に移って減速し、1人に止まる。
-// 止まった人の十八番から1曲を提案 →「この曲で始める」（enqueue → singing）／「別の曲」。盤の絵は描かない。
+// 止まった人の推し曲から1曲を提案 →「この曲で始める」（enqueue → singing）／「別の曲」。盤の絵は描かない。
 import { esc, avatar, openSheet, levelBadge } from '/js/util.js';
 import { members, juhachibanOf } from '/js/selectors.js';
 import { thumb } from './add.js';
@@ -15,7 +15,7 @@ export function openRoulette(ctx) {
     title: '次の人を決める',
     html: `
       <div class="rl">
-        <p class="footnote rl-lead">止まった人の十八番から1曲えらびます</p>
+        <p class="footnote rl-lead">止まった人の推し曲から1曲えらびます</p>
         <div class="rl-people">${people.map((m) => `
           <div class="rl-p" data-id="${esc(m.id)}"><span class="rl-ring">${avatar(m, 'lg')}</span><span class="rl-name ellipsis">${esc(m.name)}</span></div>`).join('')}
         </div>
@@ -67,14 +67,14 @@ export function openRoulette(ctx) {
     if (!list.length) {
       resEl.innerHTML = `
         <div class="card rl-none"><p class="headline">${esc(winner.name)}さん</p>
-          <p class="subhead">まだ十八番がありません。「曲を入れる」から好きな曲を選んでもらいましょう。</p></div>
+          <p class="subhead">まだ推し曲がありません。「曲を入れる」から好きな曲を選んでもらいましょう。</p></div>
         <button class="btn btn--block rl-again" type="button">もう一度まわす</button>`;
       return;
     }
     const pool = list.length > 1 && pick ? list.filter((j) => j.id !== pick.id) : list;
     pick = pool[Math.floor(Math.random() * pool.length)];
     resEl.innerHTML = `
-      <h3 class="section-header rl-h">${esc(winner.name)}さんの十八番から</h3>
+      <h3 class="section-header rl-h">${esc(winner.name)}さんの推し曲から</h3>
       <div class="list"><div class="list-row rl-song">
         ${thumb(pick, 'ad-thumb ad-thumb--lg')}
         <div class="grow"><div class="rl-t ellipsis">${esc(pick.title)}</div><div class="rl-a ellipsis">${esc(pick.artist)} ${levelBadge(pick.level)}</div></div>
@@ -84,12 +84,7 @@ export function openRoulette(ctx) {
         <button class="btn btn--ghost rl-other" type="button"${list.length < 2 ? ' disabled' : ''}>別の曲</button>
         <button class="btn btn--ghost rl-again" type="button">もう一度まわす</button>
       </div>`;
-    gsapIn(resEl);
-  }
-
-  function gsapIn(el) {
-    const g = window.gsap;
-    if (g) g.from(el.children, { autoAlpha: 0, y: 8, duration: 0.28, ease: 'power2.out', stagger: 0.04 });
+    resEl.classList.remove('is-in'); void resEl.offsetWidth; resEl.classList.add('is-in');   // CSS の短い出現（GSAP は使わない：ヘッドレスで止まることがあった）
   }
 
   resEl.addEventListener('click', async (e) => {

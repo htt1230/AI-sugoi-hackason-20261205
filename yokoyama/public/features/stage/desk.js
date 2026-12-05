@@ -3,8 +3,21 @@ import { esc, gsap, icon, avatar } from '/js/util.js';
 import { members, scoreOf } from '/js/selectors.js';
 import { createFader, HOT } from './fader.js';
 
+/** 数字を数え上げる（rAF。止まっても最後は必ず正しい値になるよう、終わりに直接入れる） */
+export function countUp(el, from, to, ms, fmt = (v) => String(Math.round(v))) {
+  const t0 = performance.now();
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  const step = (now) => {
+    const t = Math.min(1, (now - t0) / ms);
+    el.textContent = fmt(from + (to - from) * ease(t));
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  setTimeout(() => { el.textContent = fmt(to); }, ms + 120);
+}
+
 const cheerTotal = (perf) => Object.values(perf.cheers || {}).reduce((a, b) => a + b, 0);
-const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+const CHECK = icon('circle-check', '', 16);
 
 /** 拍手ボタン（連打を数えて、止まったら 380ms 後にまとめて送る） */
 function wireCheer(root, ctx, getPerf) {
@@ -47,7 +60,7 @@ export function createListenerDesk(host, ctx, perf0) {
             <span class="rt-avg__v num is-empty">まだありません</span>
             <span class="rt-count caption"></span>
           </div>
-          <button class="btn rt-cheer" type="button" aria-label="拍手">${icon('hands')}<span>拍手</span><span class="rt-cheer__n num">0</span></button>
+          <button class="btn rt-cheer" type="button" aria-label="拍手">${icon('hand-heart', '', 20)}<span>拍手</span><span class="rt-cheer__n num">0</span></button>
         </div>
       </div>
       <div class="rt-tags-wrap">
@@ -140,7 +153,7 @@ export function createMonitorDesk(host, ctx, perf0) {
           <div class="mn-avg"><span class="mn-avg__v num is-empty">0</span><span class="mn-avg__u">点</span></div>
           <div class="caption mn-count"></div>
         </div>
-        <div class="mn-clap" aria-label="拍手の数">${icon('hands')}<span class="num mn-clap__n">0</span></div>
+        <div class="mn-clap" aria-label="拍手の数">${icon('hand-heart', '', 20)}<span class="num mn-clap__n">0</span></div>
       </div>
       ${others.map((m) => `
         <div class="list-row mn-row" data-id="${esc(m.id)}" style="--sep-inset: 64px">
@@ -167,9 +180,7 @@ export function createMonitorDesk(host, ctx, perf0) {
       fill.classList.toggle('is-hot', r.score >= HOT);
       requestAnimationFrame(() => { fill.style.transform = `scaleX(${r.score / 100})`; });
       const out = el.querySelector('.mn-val');
-      const g = gsap();
-      if (g) { const o = { v: fresh ? 0 : Number(out.textContent) || 0 }; g.to(o, { v: r.score, duration: 0.6, ease: 'power2.out', onUpdate: () => { out.textContent = String(Math.round(o.v)); } }); }
-      else out.textContent = String(r.score);
+      countUp(out, fresh ? 0 : Number(out.textContent) || 0, r.score, 600);
       el.classList.add('is-in');
       if (fresh) { el.classList.remove('is-new'); void el.offsetWidth; el.classList.add('is-new'); }
     }

@@ -1,9 +1,16 @@
-// 最初の画面：部屋をつくる／コードで入る／見本の部屋／最近の部屋。?room=XXXX で開くと「招待されています」になる。
+// 最初の画面：オレウタの説明・部屋をつくる／コードで入る・見本の部屋・最近の部屋。?room=XXXX で開くと「招待されています」になる。
 // タブもナビバーも出ない画面。入力欄は一度だけ作り、モードの切り替えでは表示と文字だけを変える（入力を壊さない）。
-import { esc, icon } from '../../js/util.js';
+import { esc, icon, iconTile } from '../../js/util.js';
 import { loadHistory, forget } from './history.js';
+import { recentRow } from './recent.js';
 
 const cleanCode = (s) => String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 4);
+
+const POINTS = [
+  { ic: 'list-music', color: 'var(--sys-blue)', t: '推し曲を集める', s: '好きな曲を、みんなで持ち寄ります。' },
+  { ic: 'crown', color: 'var(--sys-orange)', t: 'オレウタが決まる', s: '同じ曲なら、いちばん歌える人がオレウタです。' },
+  { ic: 'audio-lines', color: 'var(--sys-green)', t: '歌ったらみんなで採点', s: '歌い終わったら、点数とひとことを送ります。' },
+];
 
 export default {
   css: true,
@@ -14,19 +21,25 @@ export default {
 
     el.innerHTML = `
       <div class="rm">
+        <div class="rm-glow" aria-hidden="true"><i></i><i></i><i></i></div>
         <header class="rm-hero">
-          <div class="rm-icon">${icon('mic')}</div>
-          <h1 class="large-title">十八番、かぶってない？</h1>
-          <p class="subhead">みんなの十八番を共有して、歌ったらみんなで採点。</p>
+          <div class="rm-icon">${icon('mic-vocal', '', 40)}</div>
+          <h1 class="large-title">オレウタ</h1>
+          <p class="subhead rm-sub"><span>みんなの推し曲を集めて、</span><span>いちばん歌える人がその曲のオレウタ。</span><span>歌ったらみんなで採点。</span></p>
         </header>
 
-        <section class="rm-invite card" hidden>
-          <div class="caption">招待されています</div>
-          <div class="rm-invite__code num" id="rm-icode"></div>
-          <div class="subhead" id="rm-iinfo"></div>
+        <section class="list rm-glass rm-points">
+          ${POINTS.map((p) => `<div class="list-row">${iconTile(p.ic, p.color, 'md')}
+            <span class="grow"><span class="rm-t">${p.t}</span><span class="footnote rm-s">${p.s}</span></span></div>`).join('')}
         </section>
 
-        <form class="rm-card card" id="rm-form" autocomplete="off">
+        <section class="rm-invite card" hidden>
+          <div class="rm-invite__cap">${iconTile('user-plus', 'var(--sys-blue)', 'sm')}<span class="footnote">招待されています</span></div>
+          <div class="rm-invite__code num" id="rm-icode"></div>
+          <div class="subhead" id="rm-iinfo">　</div>
+        </section>
+
+        <form class="rm-card card rm-glass" id="rm-form" autocomplete="off">
           <div class="segmented" role="group" aria-label="入り方">
             <button type="button" class="segmented__btn" data-mode="create">部屋をつくる</button>
             <button type="button" class="segmented__btn" data-mode="join">コードで入る</button>
@@ -44,13 +57,11 @@ export default {
           <button class="link rm-alt" id="rm-alt" type="button" hidden>自分で部屋をつくる</button>
         </form>
 
-        <section>
-          <div class="list"><button class="list-row" id="rm-demo" type="button">
-            <span class="rm-tile">${icon('people')}</span>
-            <span class="grow"><span class="rm-t">見本の部屋で試す</span><span class="footnote rm-s">金曜の二次会・4人</span></span>
-            <span class="list-row__chev">${icon('chevron')}</span>
-          </button></div>
-        </section>
+        <section class="list"><button class="list-row" id="rm-demo" type="button">
+          ${iconTile('users', 'var(--av-6)', 'md')}
+          <span class="grow"><span class="rm-t">見本の部屋で試す</span><span class="footnote rm-s">金曜の二次会・4人</span></span>
+          <span class="list-row__chev">${icon('chevron-right', '', 16)}</span>
+        </button></section>
 
         <section id="rm-recent" hidden>
           <h2 class="section-header">最近の部屋</h2>
@@ -66,11 +77,9 @@ export default {
     function applyMode() {
       const inv = mode === 'invite';
       $('.rm-invite').hidden = !inv;
+      $('.rm-points').hidden = inv;     // 招待のときは説明を省いて、すぐ入れるようにする
       $('#rm-alt').hidden = !inv;
-      el.querySelectorAll('.segmented__btn').forEach((b) => {
-        const on = b.dataset.mode === (inv ? 'join' : mode);
-        b.setAttribute('aria-pressed', on);
-      });
+      el.querySelectorAll('.segmented__btn').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === (inv ? 'join' : mode)));
       el.querySelector('[data-only="join"]').hidden = mode !== 'join';
       el.querySelector('[data-only="create"]').hidden = mode !== 'create';
       goEl.textContent = mode === 'create' ? '部屋をつくる' : inv ? 'この部屋に入る' : '入る';
@@ -86,12 +95,7 @@ export default {
     function renderRecent() {
       const list = loadHistory().slice(0, 5);
       $('#rm-recent').hidden = !list.length;
-      $('#rm-recent-list').innerHTML = list.map((h) => `
-        <button class="list-row" type="button" data-code="${esc(h.code)}" data-name="${esc(h.memberName)}">
-          <span class="grow"><span class="rm-t ellipsis">${esc(h.name)}</span>
-            <span class="footnote rm-s ellipsis"><span class="num">${esc(h.code)}</span>・${esc(h.memberName)}</span></span>
-          <span class="list-row__chev">${icon('chevron')}</span>
-        </button>`).join('');
+      $('#rm-recent-list').innerHTML = list.map(recentRow).join('');
     }
 
     async function enter(fn, onNotFound) {

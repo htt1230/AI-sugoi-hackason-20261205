@@ -16,7 +16,7 @@ export function createFader(host, { value = null, onCommit, onMove } = {}) {
     <div class="vs" role="slider" tabindex="0" aria-label="採点（0〜100）"
          aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value ?? 0}">
       <div class="vs__fill"></div>
-      <span class="vs__icon">${icon('mic')}</span>
+      <span class="vs__icon">${icon('mic-vocal', '', 24)}</span>
     </div>`;
   const el = host.querySelector('.vs');
   const fill = el.querySelector('.vs__fill');

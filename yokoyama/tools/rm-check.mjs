@@ -7,13 +7,13 @@ const page = await ctx.newPage();
 const errors = [], log = (...a) => console.log(...a);
 page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push(String(e)));
-const shot = (n) => page.screenshot({ path: `shots/ios-rm-${n}.png` });
+const shot = (n) => page.screenshot({ path: `shots/r3-rm-${n}.png` });
 const toast = async () => (await page.waitForSelector('#toast.is-on', { timeout: 3000 }).then(() => page.textContent('#toast')).catch(() => '(no toast)'));
 const nav = async () => ({ title: await page.textContent('.nav__title'), me: (await page.textContent('.nav__me')).trim() });
 
 await page.goto(base + '/'); await page.evaluate(() => localStorage.clear()); await page.reload();
 // 名前が空
-await page.click('#rm-go'); log('empty name toast:', await toast());
+await page.click('#rm-go'); log('empty name toast:', await toast()); await page.waitForTimeout(2600);
 // 存在しない部屋
 await page.click('[data-mode=join]'); await page.fill('#rm-name', 'テスト'); await page.fill('#rm-code', 'zzzz');
 await page.click('#rm-go'); log('404 toast:', await toast());

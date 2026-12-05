@@ -1,15 +1,21 @@
 /* profile：プロフィールのシートの中身 */
 .pf { display: grid; gap: 4px; }
-.pf-head { display: grid; justify-items: center; gap: 2px; padding: 4px 0 18px; }
-.pf-head .avatar { width: 88px; height: 88px; font-size: 38px; margin-bottom: 10px; }
+.pf-head { display: grid; justify-items: center; gap: 2px; padding: 4px 0 16px; }
+.pf-head .avatar { width: 88px; height: 88px; font-size: 38px; margin-bottom: 8px; }
 .pf-name { font: 700 var(--fs-title)/1.25 var(--font-rounded); max-width: 100%; overflow-wrap: anywhere; text-align: center; }
-.pf .grow { display: grid; gap: 1px; }
+.pf-stats { display: grid; grid-template-columns: repeat(3, 1fr); padding: 12px 0; margin-bottom: 16px; }
+.pf-stat { display: grid; justify-items: center; gap: 2px; }
+.pf-stat + .pf-stat { border-left: 0.5px solid var(--sys-separator); }
+.pf-stat__n { font: 700 24px/1.1 var(--font-rounded); }
+.pf .grow { display: grid; gap: 2px; }
 .pf-t { font-size: var(--fs-body); }
+.pf-red { color: var(--sys-red); }
 .pf-val { color: var(--sys-label-2); font-size: var(--fs-sub); max-width: 40%; }
-.pf .list-row__chev svg { width: 16px; height: 16px; stroke-width: 2.4; display: block; }
+.pf .rm-t { font-size: var(--fs-body); }
+.pf .list-row__chev svg { display: block; }
 .pf-edit { gap: 8px; }
 .pf-edit .btn--sm { flex: none; }
 .pf-input { flex: 1; min-width: 0; height: 32px; border: 0; outline: none; background: transparent; font-size: var(--fs-body); }
 .pf-input::placeholder { color: var(--sys-label-3); }
 .pf .section-header { margin-top: 20px; }
-.pf-leave { margin-top: 24px; background: var(--sys-card); min-height: 50px; font-size: var(--fs-body); }
+.pf-leave { margin-top: 24px; }

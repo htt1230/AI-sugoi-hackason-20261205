@@ -26,7 +26,7 @@
 .nav__btn svg { width: 22px; height: 22px; }
 .nav__me { padding: 0 4px; }
 
-#view { padding: 4px var(--gap) calc(96px + env(safe-area-inset-bottom)); }
+#view { padding: 4px var(--gap) calc(116px + env(safe-area-inset-bottom)); }
 
 /* タブバー：iOS 26/27 の Liquid Glass を参考にした「浮いたすりガラスのカプセル」。選択中は青と、つまみ形の淡い面 */
 #tabs {

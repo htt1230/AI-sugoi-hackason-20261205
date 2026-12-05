@@ -1,20 +1,34 @@
-/* room：最初の画面。iOS の部品（.card .segmented .field .list）をそのまま使い、足りない余白だけここで補う */
-.rm { display: grid; gap: 20px; padding-top: calc(28px + env(safe-area-inset-top)); }
+/* room：最初の画面。iOS の部品（.card .segmented .field .list）をそのまま使い、足りない余白だけここで補う。
+   背景は淡い色のぼかし（青〜緑）。その上にすりガラスのカードを置く（Liquid Glass 風）。 */
+.rm { position: relative; isolation: isolate; display: grid; gap: 20px; padding-top: calc(28px + env(safe-area-inset-top)); }
 .rm [hidden] { display: none !important; }
+
+.rm-glow { position: fixed; top: 0; left: 0; right: 0; height: 480px; overflow: hidden; pointer-events: none; z-index: -1; }
+.rm-glow i { position: absolute; border-radius: 50%; filter: blur(56px); }
+.rm-glow i:nth-child(1) { width: 260px; height: 260px; left: -70px; top: -50px; background: var(--sys-blue); opacity: 0.26; }
+.rm-glow i:nth-child(2) { width: 240px; height: 240px; right: -80px; top: 70px; background: var(--sys-green); opacity: 0.3; }
+.rm-glow i:nth-child(3) { width: 200px; height: 200px; left: 28%; top: 300px; background: var(--sys-blue); opacity: 0.14; }
+@media (prefers-color-scheme: dark) { .rm-glow i { opacity: 0.2 !important; } }
 
 .rm-hero { display: grid; gap: 4px; }
 .rm-icon {
-  width: 64px; height: 64px; margin-bottom: 14px; border-radius: 14px;
+  width: 72px; height: 72px; margin-bottom: 12px; border-radius: 18px;
   display: grid; place-items: center; background: var(--sys-green); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 20px color-mix(in srgb, var(--sys-green) 38%, transparent);
 }
-.rm-icon svg { width: 36px; height: 36px; stroke-width: 1.7; }
 .rm-hero .large-title { margin: 0; }
 
-.rm-invite { display: grid; gap: 2px; justify-items: center; text-align: center; padding: 18px 16px; }
+/* すりガラスの面 */
+.rm-glass { background: var(--sys-material); -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); }
+.rm-glass .list-row { background: transparent; }
+.rm-points .list-row { align-items: flex-start; padding-top: 12px; padding-bottom: 12px; }
+
+.rm-invite { display: grid; gap: 4px; justify-items: center; text-align: center; padding: 16px; }
+.rm-invite__cap { display: flex; align-items: center; gap: 8px; }
 .rm-invite__code { font: 700 44px/1.1 var(--font-rounded); letter-spacing: 0.24em; text-indent: 0.24em; }
 
-.rm-card { display: grid; gap: 14px; }
-.rm-f { display: grid; gap: 6px; }
+.rm-card { display: grid; gap: 16px; }
+.rm-f { display: grid; gap: 8px; }
 .rm-f .field { background: var(--sys-bg); border-color: transparent; }
 .rm-f .field:focus { border-color: var(--sys-blue); }
 .rm-code {
@@ -22,15 +36,11 @@
   letter-spacing: 0.4em; text-indent: 0.4em; text-align: center; text-transform: uppercase;
 }
 .rm-code::placeholder { letter-spacing: 0.4em; }
-.rm-alt { justify-self: center; font-size: var(--fs-sub); min-height: 32px; }
+.rm-alt { justify-self: center; font-size: var(--fs-sub); min-height: 44px; }
 
-.rm-tile {
-  flex: none; width: 30px; height: 30px; border-radius: 7px;
-  display: grid; place-items: center; background: var(--sys-blue); color: #fff;
-}
-.rm-tile svg { width: 18px; height: 18px; }
-.rm .grow { display: grid; gap: 1px; }
+.rm .grow { display: grid; gap: 2px; }
 .rm-t { font-size: var(--fs-body); }
-.rm-s { line-height: 1.3; }
-.rm .list-row__chev svg { width: 16px; height: 16px; stroke-width: 2.4; display: block; }
-.rm .section-header { margin-top: 2px; }
+.rm-s { line-height: 1.35; }
+.rm .list-row__chev svg { display: block; }
+.rm .section-header { margin-top: 0; }
+.rm-sub span { display: inline-block; }
