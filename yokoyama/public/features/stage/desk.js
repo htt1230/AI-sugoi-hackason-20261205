@@ -47,8 +47,8 @@ export function createListenerDesk(host, ctx, perf0) {
   host.innerHTML = `
     <div class="panel st-desk st-desk--listen">
       <div class="dk-head">
-        <span class="label">あなたのフェーダー</span>
-        <span class="dk-state label"></span>
+        <span class="label-ja">あなたのフェーダー</span>
+        <span class="dk-state label-ja"></span>
       </div>
       <div class="dk-grid">
         <div class="dk-strip"></div>
@@ -161,7 +161,7 @@ export function createMonitorDesk(host, ctx, perf0) {
   const others = members(room0).filter((m) => m.id !== perf0.memberId);
   host.innerHTML = `
     <div class="panel st-desk st-desk--mon">
-      <div class="dk-head"><span class="label">みんなのフェーダー</span><span class="dk-state label mn-count"></span></div>
+      <div class="dk-head"><span class="label-ja">みんなのフェーダー</span><span class="dk-state label-ja mn-count"></span></div>
       <p class="mn-lead">みんなのフェーダーが、ここに上がってきます</p>
       <div class="mn-grid">
         <div class="mn-strips">${others.map(strip).join('')}</div>

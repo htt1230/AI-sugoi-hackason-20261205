@@ -8,7 +8,7 @@ const songOf = (x) => ({ mbid: x.mbid ?? null, title: x.title, artist: x.artist,
 export function createAdd(host, ctx) {
   host.innerHTML = `
     <div class="ad">
-      <div class="ad-head"><span class="label">曲を入れる</span><span class="label ad-hint">十八番はワンタップ</span></div>
+      <div class="ad-head"><span class="label-ja">曲を入れる</span><span class="label-ja ad-hint">十八番はワンタップ</span></div>
       <div class="ad-mine"></div>
       <label class="ad-search">
         <span class="sr-only">ほかの曲を探す</span>
@@ -48,7 +48,7 @@ export function createAdd(host, ctx) {
     const q = wanted;
     if (!q || q === lastQ) return;
     inflight = true; lastQ = q;
-    resEl.innerHTML = '<p class="ad-msg label">検索中…</p>';
+    resEl.innerHTML = '<p class="ad-msg label-ja">検索中…</p>';
     try {
       const r = await ctx.api.search(q);
       items = (r.items || []).slice(0, 6);

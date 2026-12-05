@@ -37,7 +37,7 @@ export function mountSearch(host, ctx, band) {
   const { api, store, toast } = ctx;
   const sk = Array.from({ length: 5 }, () => '<div class="jb-row jb-row--sk"><span class="jb-cover"></span><div class="jb-row__body"><i></i><i></i><i></i></div></div>').join('');
   host.innerHTML = `
-    <div class="jb-search__head"><span class="label">曲をさがす</span></div>
+    <div class="jb-search__head"><span class="label-ja">曲をさがす</span></div>
     <div class="jb-fields">
       <input class="field" data-f="title" placeholder="曲名または歌手名　例：traveling" autocomplete="off" enterkeyhint="search" maxlength="80" aria-label="曲名または歌手名">
       <details class="jb-narrow">

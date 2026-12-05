@@ -10,7 +10,7 @@
 .bd-g__needle { stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; }
 .bd-g__hub { fill: var(--bg); stroke: var(--ink); stroke-width: 1.2; }
 .bd-g__num { margin-top: 4px; font-size: 30px; font-weight: 700; line-height: 1; }
-.bd-g__label { margin-top: 6px; font: 500 12px/1.2 var(--font-mono), var(--font-sans); letter-spacing: 0.08em; color: var(--ink-2); }
+.bd-g__label { margin-top: 6px; font: 500 12px/1.2 var(--font-sans); letter-spacing: 0.04em; color: var(--ink-2); }
 .bd-g--clash .bd-g__label { color: var(--ink); font-weight: 700; }
 
 /* ---- 卓（横スクロール） ---- */

@@ -66,10 +66,10 @@ function nowHtml(room, me, cur, next) {
 }
 
 function queueHtml(room, me, list) {
-  if (!list.length) return `<div class="qu"><div class="qu-head"><span class="label">つぎの順番</span><span class="label num">0</span></div><p class="qu-empty">まだ入っていません</p></div>`;
+  if (!list.length) return `<div class="qu"><div class="qu-head"><span class="label-ja">つぎの順番</span><span class="label num">0</span></div><p class="qu-empty">まだ入っていません</p></div>`;
   return `
     <div class="qu">
-      <div class="qu-head"><span class="label">つぎの順番</span><span class="label num">${String(list.length).padStart(2, '0')} 曲</span></div>
+      <div class="qu-head"><span class="label-ja">つぎの順番</span><span><span class="label num">${String(list.length).padStart(2, '0')}</span> <span class="label-ja">曲</span></span></div>
       <ol class="qu-list">${list.map((p, i) => {
         const m = member(room, p.memberId);
         return `<li class="qu-row" data-id="${p.id}">

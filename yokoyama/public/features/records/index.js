@@ -42,7 +42,7 @@ function render(room, me) {
   const best = mvp?.best;
   return `<div class="rc">
     ${mvp ? `<section class="panel rc-mvp">
-      <div class="rc-mvp__top"><span class="onair">今夜の MVP</span><span class="label">${ranked.length}人中</span></div>
+      <div class="rc-mvp__top"><span class="onair">今夜の MVP</span><span class="label-ja"><span class="label num">${ranked.length}</span> 人中</span></div>
       <div class="rc-mvp__body">
         <div class="grow">
           <div class="rc-mvp__who">${chTag(mvp.member, me)}<span class="rc-mvp__name ellipsis">${esc(mvp.member.name)}</span></div>
@@ -54,7 +54,7 @@ function render(room, me) {
     </section>` : ''}
 
     <section class="rc-sec">
-      <div class="rc-head"><span class="label">ランキング</span><span class="label">平均点の順</span></div>
+      <div class="rc-head"><span class="label-ja">ランキング</span><span class="label-ja">平均点の順</span></div>
       <ol class="rc-rank">${st.map((x, i) => `
         <li class="rc-rrow${x.avg == null ? ' is-none' : ''}${i === 0 && x.avg != null ? ' is-top' : ''}">
           <span class="num rc-pos">${x.avg == null ? '—' : i + 1}</span>
@@ -68,7 +68,7 @@ function render(room, me) {
     </section>
 
     <section class="rc-sec">
-      <div class="rc-head"><span class="label">履歴</span><span class="label num">${String(hist.length).padStart(2, '0')} 曲</span></div>
+      <div class="rc-head"><span class="label-ja">履歴</span><span><span class="label num">${String(hist.length).padStart(2, '0')}</span> <span class="label-ja">曲</span></span></div>
       <ol class="rc-hist">${hist.map((p) => {
         const s = scoreOf(p), m = member(room, p.memberId);
         const others = members(room).length - 1;
