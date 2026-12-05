@@ -47,3 +47,14 @@
 .sheet .bd-hero + .section-header { margin-top: 18px; }
 
 .bd-same .avatar-stack .avatar + .avatar { margin-left: -3px; }
+
+/* ---- 歌手の詳細（シート）：曲ごとに、推している人と段階 ---- */
+.bd-same .avatar-stack + .list-row__chev { margin-left: 4px; }
+.bd-asong { align-items: flex-start; }
+.bd-asong .bd-cover { margin-top: 2px; }
+.bd-asong .bd-add { flex: none; align-self: center; padding: 0 12px 0 10px; }
+.bd-whos { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.bd-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.bd-who__n { font-size: var(--fs-foot); color: var(--sys-label); min-width: 0; }
+.bd-who .badge { flex: none; }
+.bd-who__crown { flex: none; display: grid; place-items: center; color: var(--sys-orange); }

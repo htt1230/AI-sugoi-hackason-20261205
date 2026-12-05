@@ -2,6 +2,7 @@
 import { esc, icon, iconTile, avatar } from '/js/util.js';
 import * as sel from '/js/selectors.js';
 import { createDetail } from './detail.js';
+import { createArtist, songsOf } from './artist.js';
 import { coverHtml } from './cover.js';
 
 const sec = (ic, text) => `<span class="section-header sec">${icon(ic, '', 16)}${text}</span>`;
@@ -13,7 +14,7 @@ function artistGroups(room) {
     const g = groups.find((x) => sel.sameArtist(x.entries[0], e));
     if (g) g.entries.push(e); else groups.push({ entries: [e] });
   }
-  return groups.map((g) => ({ artist: g.entries[0].artist, ids: [...new Set(g.entries.map((e) => e.memberId))] })).filter((g) => g.ids.length >= 2);
+  return groups.map((g) => ({ artist: g.entries[0].artist, key: g.entries[0], ids: [...new Set(g.entries.map((e) => e.memberId))] })).filter((g) => g.ids.length >= 2);
 }
 /** オレウタ争い中の曲（2人以上が推し曲にしている曲）：{ song, claims, oreuta } */
 function contests(room) {
@@ -46,6 +47,7 @@ export default {
     </div>`;
     const $ = (r) => el.querySelector(`[data-r="${r}"]`);
     const detail = createDetail(ctx);
+    const artist = createArtist(ctx);
     const last = {};                       // 領域ごとの前回の html（同じなら触らない）
     let genre = null;                      // 絞り込み中のジャンル
     const put = (name, node, html) => { if (last[name] === html) return; last[name] = html; node.innerHTML = html; };
@@ -89,21 +91,26 @@ export default {
       }).join('')}</div>` : '');
 
       const groups = artistGroups(room);
-      put('artists', $('artists'), groups.length ? `${sec('mic-vocal', '同じ歌手')}<div class="list">${groups.map((g) => {
+      put('artists', $('artists'), groups.length ? `${sec('mic-vocal', '同じ歌手')}<div class="list">${groups.map((g, i) => {
         const gm = g.ids.map((id) => sel.member(room, id)).filter(Boolean);
-        return `<div class="list-row bd-same"><div class="grow"><div class="bd-name ellipsis">${esc(g.artist)}</div><div class="bd-sub ellipsis">${gm.map((m) => esc(m.name)).join('・')}</div></div>
-          <span class="avatar-stack">${gm.map((m) => avatar(m, 'sm')).join('')}</span></div>`;
+        const n = songsOf(room, g.key).length;
+        return `<button class="list-row bd-same" type="button" data-a="${i}"><div class="grow"><div class="bd-name ellipsis">${esc(g.artist)}</div><div class="bd-sub ellipsis">${n}曲 · ${gm.map((m) => esc(m.name)).join('・')}</div></div>
+          <span class="avatar-stack">${gm.map((m) => avatar(m, 'sm')).join('')}</span>
+          <span class="list-row__chev" aria-hidden="true">${icon('chevron-right', '', 20)}</span></button>`;
       }).join('')}</div>` : '');
 
       put('genres', $('genres'), tally.length ? `${sec('disc-3', 'この部屋のジャンル')}<div class="bd-chips">${tally.map(([g, n]) =>
         `<button class="chip" type="button" data-g="${esc(g)}" aria-pressed="${g === genre}">${esc(g)} <span class="bd-chip__n num">${n}</span></button>`).join('')}</div>` : '');
 
       detail.update(state);
+      artist.update(state);
     }
 
     el.addEventListener('click', (e) => {
       const m = e.target.closest('[data-m]');
       if (m) return detail.open(m.dataset.m);
+      const a = e.target.closest('[data-a]');
+      if (a) { const g = artistGroups(ctx.store.state.room)[Number(a.dataset.a)]; if (g) artist.open(g.key); return; }
       const g = e.target.closest('[data-g]');
       if (g) { genre = genre === g.dataset.g ? null : g.dataset.g; update(ctx.store.state); }
     });
