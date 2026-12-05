@@ -86,7 +86,7 @@ export default {
         const ms2 = [...new Map(f.claims.map((j) => [j.memberId, sel.member(room, j.memberId)])).values()].filter(Boolean);
         return `<div class="list-row bd-fight">${coverHtml(f.song, 250)}
           <div class="grow"><div class="bd-title ellipsis">${esc(f.song.title)}</div><div class="bd-sub ellipsis">${esc(f.song.artist)}</div>
-            <div class="bd-crown">${icon('crown', '', 14)}${who}のおはこ</div></div>
+            <div class="bd-crown">${who ? `${icon('crown', '', 14)}${who}のおはこ` : '同じ段階で並んでいます（おはこなし）'}</div></div>
           <span class="avatar-stack">${ms2.map((m) => avatar(m, 'sm')).join('')}</span></div>`;
       }).join('')}</div>` : '');
 

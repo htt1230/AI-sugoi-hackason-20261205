@@ -11,15 +11,20 @@ export const chLabel = (m) => `CH${String(m?.channel ?? 0).padStart(2, '0')}`;
 export const juhachibanOf = (room, memberId) => room.juhachiban.filter((j) => j.memberId === memberId);
 /** 同じ曲を推し曲にしている全員の entry（「どれくらい歌える？」の高い順） */
 export const claimsOf = (room, song) => room.juhachiban.filter((j) => sameSong(j, song)).sort((a, b) => (b.level ?? 4) - (a.level ?? 4) || a.createdAt - b.createdAt);
-/**
- * オレウタ（相方 ebina の決まり）：同じ曲を推し曲にした人のうち、level がいちばん高い人がその曲の「オレウタ」。同率は全員。
- * 1人だけが登録した曲も、その人のオレウタ。→ オレウタの entry の配列
- */
-export function oreutaOf(room, song) {
+/** いちばん高い段階で推している人たちの entry（同じ段階の人が複数いれば全員） */
+export function topOf(room, song) {
   const all = claimsOf(room, song);
   if (!all.length) return [];
   const top = all[0].level ?? 4;
   return all.filter((j) => (j.level ?? 4) === top);
+}
+/**
+ * おはこ（相方 ebina の決まりを元に）：同じ曲を推し曲にした人のうち、段階がいちばん高い1人がその曲の「おはこ」。
+ * 1人だけが登録した曲も、その人のおはこ。同じ段階で並んだら、だれのおはこにもしない（オーナー決定 2026-12-05）。→ entry の配列（0 か 1 件）
+ */
+export function oreutaOf(room, song) {
+  const top = topOf(room, song);
+  return new Set(top.map((j) => j.memberId)).size === 1 ? top : [];
 }
 /** この entry はオレウタか */
 export const isOreuta = (room, entry) => oreutaOf(room, entry).some((j) => j.id === entry.id);
