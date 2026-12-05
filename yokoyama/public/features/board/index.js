@@ -59,7 +59,6 @@ export default {
       const tally = genreTally(room);
       if (genre && !tally.some(([g]) => g === genre)) genre = null;
       const perf = sel.singing(room);
-      const stand = sel.standings(room);
 
       put('summary', $('summary'),
         stat(iconTile('users', 'var(--sys-blue)', 'md'), ms.length, '人', 'メンバー') +
@@ -69,13 +68,13 @@ export default {
       const shownMs = genre ? ms.filter((m) => room.juhachiban.some((e) => e.memberId === m.id && (e.tags || []).includes(genre))) : ms;
       put('mh', $('mh'), `${icon('users', '', 16)}${genre ? `メンバー（${esc(genre)}）` : 'メンバー'}`);
       put('members', $('members'), shownMs.map((m) => {
-        const n = room.juhachiban.filter((e) => e.memberId === m.id).length;
-        const avg = stand.find((x) => x.member.id === m.id)?.avg;
+        const mine = room.juhachiban.filter((e) => e.memberId === m.id);
+        const n = mine.length, crowns = mine.filter((e) => sel.isOreuta(room, e)).length;
         const on = perf?.memberId === m.id;
         return `<button class="list-row bd-member" type="button" data-m="${esc(m.id)}">
           ${avatar(m)}
           <div class="grow"><div class="bd-name ellipsis">${esc(m.name)}${m.id === me.id ? ' <span class="badge badge--gray">あなた</span>' : ''}</div>
-            <div class="bd-sub">推し曲 ${n}曲 · ${avg != null ? `平均 ${avg.toFixed(1)}点` : 'まだ採点なし'}</div></div>
+            <div class="bd-sub">推し曲 ${n}曲 · オレウタ ${crowns}曲</div></div>
           ${on ? '<span class="onair">歌唱中</span>' : ''}<span class="list-row__chev" aria-hidden="true">${icon('chevron-right', '', 20)}</span>
         </button>`;
       }).join('') || `<div class="empty bd-none">${icon('search', '', 24)}<p>そのジャンルの推し曲を持つ人はいません</p></div>`);

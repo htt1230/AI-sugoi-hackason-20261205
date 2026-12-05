@@ -10,26 +10,59 @@ const lvName = (v) => LEVELS.find((l) => l.v === v)?.label || '';
 /** 「どれくらい歌える？」のスライダー（iOS のスライダーの形）。上に今の段階の名前、左右の端に最小・最大 */
 const levelSlider = (cur) => `<div class="jb-slider">
   <div class="jb-slider__name" data-r="lvname" aria-hidden="true">${lvName(cur)}</div>
-  <input class="jb-range" type="range" min="1" max="5" step="1" value="${cur}" aria-label="どれくらい歌える？" aria-valuetext="${lvName(cur)}" style="--f:${(cur - 1) / 4}">
+  <input class="jb-range" type="range" min="1" max="5" step="0.01" value="${cur}" aria-label="どれくらい歌える？" aria-valuetext="${lvName(cur)}" style="--fill:${(cur - 1) / 4}">
   <div class="jb-slider__ends" aria-hidden="true"><span>${LV_MIN.label}</span><span>${LV_MAX.label}</span></div>
 </div>`;
 
 const songHead = (s) => `<div class="list"><div class="list-row">${coverHtml(s, 250)}<div class="grow"><div class="jb-title ellipsis">${esc(s.title)}</div><div class="jb-sub ellipsis">${esc(s.artist)}</div></div></div></div>`;
 const sec = (ic, text) => `<span class="section-header sec">${icon(ic, '', 16)}${text}</span>`;
 
-/** スライダーを扱う。input（動かすたび）で onInput、change（指を離したとき）で onChange。返り値 { get(), set(v) } */
+/**
+ * スライダーを扱う。step 0.01 で指に滑らかについてくる。段階（整数）が切り替わったときだけ onInput、
+ * 指を離したら最寄りの整数へ 180ms で吸い付いて onChange（その整数を保存・判定に使う）。矢印キーは ±1 段階。
+ */
 function levelPicker(root, initial, onInput, onChange) {
   const r = root.querySelector('.jb-range'), name = root.querySelector('[data-r="lvname"]');
+  const clamp = (v) => Math.min(5, Math.max(1, v));
+  let shown = null, raf = 0;
   const paint = () => {
-    const v = Number(r.value);
-    name.textContent = lvName(v);
-    r.setAttribute('aria-valuetext', lvName(v));
-    r.style.setProperty('--f', String((v - 1) / 4));
+    const v = Number(r.value), n = Math.round(v);
+    r.style.setProperty('--fill', String((v - 1) / 4));
+    if (n === shown) return false;
+    const first = shown === null;
+    shown = n;
+    name.textContent = lvName(n);
+    r.setAttribute('aria-valuetext', lvName(n));
+    if (!first) { name.classList.remove('is-swap'); void name.offsetWidth; name.classList.add('is-swap'); }
+    return true;
   };
-  r.addEventListener('input', () => { paint(); onInput?.(Number(r.value)); });
-  r.addEventListener('change', () => onChange?.(Number(r.value)));
+  function snap(to, done) {
+    cancelAnimationFrame(raf);
+    const from = Number(r.value), t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / 180), e = 1 - Math.pow(1 - k, 3);
+      r.value = String(from + (to - from) * e);
+      paint();
+      if (k < 1) raf = requestAnimationFrame(step); else done?.();
+    };
+    raf = requestAnimationFrame(step);
+  }
+  const settle = () => { const to = Math.round(Number(r.value)); snap(to, () => onChange?.(to)); };
+  r.addEventListener('pointerdown', () => cancelAnimationFrame(raf));
+  r.addEventListener('input', () => { if (paint()) onInput?.(Math.round(Number(r.value))); });
+  r.addEventListener('change', settle);                    // 指を離した
+  r.addEventListener('keydown', (e) => {                   // 矢印キーは ±1 段階
+    const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    const to = clamp(Math.round(Number(r.value)) + d);
+    cancelAnimationFrame(raf);
+    r.value = String(to);
+    if (paint()) onInput?.(to);
+    onChange?.(to);
+  });
   r.value = String(initial); paint();
-  return { get: () => Number(r.value), set: (v) => { r.value = String(v); paint(); } };
+  return { get: () => Math.round(Number(r.value)), set: (v) => { r.value = String(v); paint(); } };
 }
 
 export function createSheets(ctx) {
@@ -48,7 +81,7 @@ export function createSheets(ctx) {
     } catch (e) {
       const b = e.body || {};
       if (e.status === 409 && b.error === 'already_mine') toast('もう登録済みです');
-      else if (e.status === 409 && b.error === 'limit') toast(`推し曲は最大 ${b.max || S().meta?.maxJuhachiban || 5} 曲までです。どれかを外してから追加してください`, 3600);
+      else if (e.status === 409 && b.error === 'limit') toast('これ以上は追加できません。どれかを外してから追加してください', 3600);
       else toast('追加できませんでした。もう一度どうぞ');
       return false;
     }

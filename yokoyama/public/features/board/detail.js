@@ -15,7 +15,6 @@ export function createDetail(ctx) {
     const { room, me } = state;
     const isMe = m.id === me.id;
     const entries = entriesOf(room, m.id);
-    const st = sel.standings(room).find((x) => x.member.id === m.id);
     const onair = sel.singing(room)?.memberId === m.id;
     const rows = entries.map((e) => `
       <div class="list-row bd-song">
@@ -26,7 +25,7 @@ export function createDetail(ctx) {
     return `<div class="bd-hero">
         ${avatar(m, 'lg')}
         <div class="bd-hero__name">${esc(m.name)}${isMe ? ' <span class="badge badge--gray">あなた</span>' : ''}</div>
-        <div class="bd-sub">${onair ? '<span class="onair">歌唱中</span>' : `推し曲 ${entries.length}曲 · ${st?.avg != null ? `平均 ${st.avg.toFixed(1)}点` : 'まだ採点なし'}`}</div>
+        <div class="bd-sub">${onair ? '<span class="onair">歌唱中</span>' : `推し曲 ${entries.length}曲 · オレウタ ${entries.filter((e) => sel.isOreuta(room, e)).length}曲`}</div>
       </div>
       <span class="section-header sec">${icon('star', '', 16)}${esc(m.name)}さんの推し曲</span>
       ${entries.length ? `<div class="list">${rows}</div>` : '<div class="card empty">まだ推し曲がありません</div>'}`;
