@@ -36,7 +36,7 @@
 1ファイル 400行で注意。超えそうなら同じフォルダ内で分ける（例 `stage/fader.js`）。
 
 ## 公開
-- 本番：https://juhachi.vercel.app （`vercel deploy --prod --yes` を yokoyama で）。API は `api/index.mjs` → `server/api.mjs`。保存先は Redis（環境変数 KV_REST_API_URL があれば）かファイル。
+- 本番：https://oreuta.vercel.app （旧 juhachi.vercel.app も同じ版。デプロイ後に `vercel alias set <URL> oreuta.vercel.app` で向け直す。`vercel deploy --prod --yes` を yokoyama で）。API は `api/index.mjs` → `server/api.mjs`。保存先は Redis（環境変数 KV_REST_API_URL があれば）かファイル。
 - 画面の更新は 1.5秒ごとのポーリング＋自分の操作の返事（api.js が room を store に渡す）。SSE は使わない。
 
 ## 確かめ方
