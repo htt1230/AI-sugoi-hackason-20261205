@@ -2,3 +2,4 @@ tools/
 shots/
 data/
 .vercel/
+.env.local

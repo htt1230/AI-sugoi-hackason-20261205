@@ -2,3 +2,6 @@ data/
 tools/node_modules/
 shots/
 .vercel/
+
+.vercel
+.env*

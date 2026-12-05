@@ -12,6 +12,7 @@ export function subscribe(fn) { subs.add(fn); return () => subs.delete(fn); }
 
 /** 画面をまたぐ一瞬の出来事（例：'pulse' {kind:'rated'|'claimed'|'taken'|'start', strength}）。背景の演出などが聞く */
 export function emit(type, detail) { for (const fn of bus.get(type) || []) fn(detail); }
+export const hasListener = (type) => (bus.get(type)?.size || 0) > 0;
 export function on(type, fn) { if (!bus.has(type)) bus.set(type, new Set()); bus.get(type).add(fn); return () => bus.get(type).delete(fn); }
 
 export function saveSession(code, memberId, name) { try { localStorage.setItem(KEY, JSON.stringify({ code, memberId, name })); } catch {} }

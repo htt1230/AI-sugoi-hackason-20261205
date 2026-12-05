@@ -1,4 +1,5 @@
 // スクショ確認：node tools/shot.mjs <出力.png> [--tab=stage] [--as=名前] [--wait=1500] [--w=390 --h=844] [--full] [--eval="JS"]
+// --singing で dp4（はるとのマリーゴールド）を歌唱中にしてから撮る。
 // DEMO 部屋を作り直して、その名前で入り、タブを開いて撮る。コンソールのエラーも表示する。--tab=room なら入らずに最初の画面を撮る。
 import { chromium } from 'playwright-core';
 
@@ -19,6 +20,7 @@ if (args.tab !== 'room') {
     const r = await fetch('/api/rooms/DEMO/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ memberName: name }) }).then((x) => x.json());
     localStorage.setItem('juhachi.session', JSON.stringify({ code: 'DEMO', memberId: r.me.id, name }));
   }, args.as || 'はると');
+  if (args.singing) await page.evaluate(() => fetch('/api/rooms/DEMO/performances/dp4/state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ memberId: 'demo2', state: 'singing' }) }));
   await page.goto(base + '/?room=DEMO');
   await page.waitForTimeout(600);
   if (args.tab) await page.click(`.tab[data-id="${args.tab}"]`).catch(() => errors.push(`tab ${args.tab} not found`));

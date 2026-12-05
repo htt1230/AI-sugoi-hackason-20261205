@@ -68,6 +68,8 @@ function renderTop() {
     </div>`;
   topbar.querySelector('.topbar__code').onclick = async () => {
     const link = `${location.origin}/?room=${room.code}`;
+    // 招待シート（features/invite）があればそれを開く。無ければリンクをコピー
+    if (store.hasListener('invite:open')) return store.emit('invite:open', { code: room.code, link });
     try { await navigator.clipboard.writeText(link); toast('招待リンクをコピーしました'); } catch { toast(link, 5000); }
   };
 }
@@ -104,11 +106,19 @@ async function main() {
     } catch (e) { console.error(`feature ${id} failed`, e); }
   }
   // 背景など「画面ではない常駐の機能」
+  // overlay: true の機能（シート・全画面の演出）は body 直下の専用の箱に置く（位置と重なり順は機能の style.css で決める）
   for (const m of mods.filter((m) => m.ambient)) {
-    const inst = m.mount(bgEl, ctx) || {};
+    let host = bgEl;
+    if (m.overlay) { host = document.createElement('div'); host.className = `overlay overlay--${m.id}`; document.body.append(host); }
+    const inst = m.mount(host, ctx) || {};
     store.subscribe((s) => inst.update?.(s));
   }
-  store.subscribe((s) => { renderTop(); renderTabs(); route(s); });
+  store.subscribe((s) => {
+    // 採点待ち（だれかが歌っていて、自分は聞き手で未採点）はどのタブにいてもステージに赤い点
+    const cur = s.room?.performances.find((p) => p.state === 'singing');
+    badges.stage = !!(cur && s.me && cur.memberId !== s.me.id && !cur.ratings?.[s.me.id]);
+    renderTop(); renderTabs(); route(s);
+  });
   await store.boot();
 }
 main();

@@ -1,2 +1,2 @@
 // 機能の一覧（読み込み順）。新しい機能は features/<名前>/index.js を作ってここに名前を1つ足す。
-export const FEATURES = ['bg', 'room', 'stage', 'juhachiban', 'board', 'records'];
+export const FEATURES = ['bg', 'invite', 'showtime', 'room', 'stage', 'juhachiban', 'board', 'records'];
