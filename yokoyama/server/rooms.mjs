@@ -3,7 +3,7 @@ import { loadRoom, newRoomCode, id } from './store.mjs';
 const commit = () => {}; // 保存は呼び出し側（server/api.mjs）がまとめて行う
 import { artistGenres } from './musicbrainz.mjs';
 
-export const MAX_JUHACHIBAN = 5;
+export const MAX_JUHACHIBAN = 100; // 推し曲の数は実質無制限（オーナー決定 2026-12-05）
 const norm = (s) => String(s || '').toLowerCase().normalize('NFKC').replace(/[\s・\-_'"’“”()（）!！?？.,、。~〜]/g, '');
 
 function err(status, error, extra = {}) { return { status, error, ...extra }; }
