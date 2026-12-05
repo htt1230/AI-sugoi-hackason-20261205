@@ -1,1 +1,20 @@
-/* invite */
+/* invite：招待のシートの中身。QR だけは読み取りのため白黒（qr.js が白い地を持つ） */
+.iv { display: grid; gap: 14px; padding-bottom: 4px; }
+.iv [hidden] { display: none !important; }
+.iv-lede { text-align: center; }
+.iv-code {
+  text-align: center; font: 700 52px/1.1 var(--font-rounded);
+  letter-spacing: 0.22em; text-indent: 0.22em;
+}
+.iv-qr { justify-self: center; width: min(240px, 100%); padding: 6px; border-radius: 10px; background: #fff; line-height: 0; }
+.iv-qr svg { width: 100%; height: auto; display: block; }
+.iv-url {
+  width: 100%; border: 0; outline: none; background: transparent; padding: 0;
+  font-size: var(--fs-foot); color: var(--sys-label-2); text-overflow: ellipsis;
+}
+.iv-actions { display: flex; gap: 10px; }
+.iv-actions .btn { flex: 1; }
+.iv-actions .btn svg { width: 18px; height: 18px; }
+.iv .section-header { margin: 10px 0 0; }
+.iv-guide .grow { display: grid; gap: 1px; }
+.iv-g1 { font-size: var(--fs-sub); font-weight: 600; }

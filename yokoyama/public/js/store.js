@@ -37,7 +37,8 @@ export function leaveRoom() {
 
 /** 新しい room を反映（ポーリングでも、自分の操作の返事でも） */
 function applyRoom(room) {
-  if (!room || (state.room && room.code !== state.room.code)) return;
+  // 入室前（state.room が無い）に来た返事は無視する（入室は enterRoom が行う。先に room だけ入ると me が無いまま画面が切り替わる）
+  if (!room || !state.room || room.code !== state.room.code) return;
   if (state.room && room.updatedAt && state.room.updatedAt > room.updatedAt) return; // 古い返事は捨てる
   const prev = state.room;
   state.room = room;

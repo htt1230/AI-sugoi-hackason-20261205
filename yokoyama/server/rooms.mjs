@@ -53,11 +53,9 @@ export async function claim(room, { memberId, song }) {
   if (!me) return err(403, 'not_member');
   const s = songFrom(song);
   if (!s) return err(400, 'bad_song');
-  const hit = room.juhachiban.find((j) => sameSong(j, s));
-  if (hit) {
-    if (hit.memberId === memberId) return err(409, 'already_mine', { entry: hit });
-    return err(409, 'taken', { entry: hit, by: room.members[hit.memberId] });
-  }
+  // 相方（ebina）の決まり「オレウタ」：同じ曲を複数人が推し曲にしてよい。いちばん「どれくらい歌える？」が高い人がその曲のオレウタ（同率は全員）
+  const hit = room.juhachiban.find((j) => sameSong(j, s) && j.memberId === memberId);
+  if (hit) return err(409, 'already_mine', { entry: hit });
   const mine = room.juhachiban.filter((j) => j.memberId === memberId);
   if (mine.length >= MAX_JUHACHIBAN) return err(409, 'limit', { max: MAX_JUHACHIBAN });
   const entry = { id: id(), memberId, ...s, createdAt: Date.now() };

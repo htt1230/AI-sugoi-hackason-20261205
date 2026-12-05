@@ -1,142 +1,152 @@
-// 最初の画面：部屋を作る／コードで入る／見本の部屋 DEMO。?room=XXXX があれば「招待されています」で名前だけ聞く。
-// 名前は自分のチャンネルの頭に貼るマスキングテープに書く（入力すると卓のテープとフェーダーが動く）。
-import { esc, gsap } from '../../js/util.js';
-import { deskHtml, runDesk } from './desk.js';
+// 最初の画面：部屋をつくる／コードで入る／見本の部屋／最近の部屋。?room=XXXX で開くと「招待されています」になる。
+// タブもナビバーも出ない画面。入力欄は一度だけ作り、モードの切り替えでは表示と文字だけを変える（入力を壊さない）。
+import { esc, icon } from '../../js/util.js';
+import { loadHistory, forget } from './history.js';
 
-const MIN_STRIPS = 6;
+const cleanCode = (s) => String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 4);
 
 export default {
   css: true,
   mount(el, { api, store, toast }) {
-    const urlCode = (new URLSearchParams(location.search).get('room') || '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 4);
-    let mode = urlCode ? 'invite' : 'home';   // home | join | invite
-    let invite = null;                          // { room } 招待先
-    let desk = null, busy = false, dead = false;
-    let name = '';
+    let inviteCode = cleanCode(new URLSearchParams(location.search).get('room'));
+    let mode = inviteCode ? 'invite' : 'create';   // create | join | invite
+    let busy = false, dead = false;
 
-    function strips() {
-      const ms = invite ? Object.values(invite.room.members).sort((a, b) => a.channel - b.channel) : [];
-      const list = ms.map((m) => ({ name: m.name }));
-      list.push({ me: true, name: '' });
-      while (list.length < MIN_STRIPS) list.push({});
-      return list.slice(0, 8);
-    }
-    const myCh = () => `CH${String((invite ? Object.keys(invite.room.members).length : 0) + 1).padStart(2, '0')}`;
+    el.innerHTML = `
+      <div class="rm">
+        <header class="rm-hero">
+          <div class="rm-icon">${icon('mic')}</div>
+          <h1 class="large-title">十八番、かぶってない？</h1>
+          <p class="subhead">みんなの十八番を共有して、歌ったらみんなで採点。</p>
+        </header>
 
-    function render() {
-      desk?.stop();
-      const s = strips();
-      const deskTitle = invite ? invite.room.name : '新しい卓';
-      el.innerHTML = `
-        <div class="rm">
-          <header class="rm-head">
-            <div class="rm-brand"><span class="rm-brand__mark">JUHACHI</span><span class="rm-brand__sub">十八番ミキサー</span></div>
-            ${mode === 'invite' ? `
-              <p class="rm-invite"><span class="onair">招待されています</span></p>
-              <div class="rm-codeview num" aria-label="部屋コード">${[...(invite?.room.code || urlCode)].map((c) => `<span>${esc(c)}</span>`).join('')}</div>
-              <p class="rm-lede"><b>${esc(invite?.room.name || '…')}</b> の卓に、あなたのチャンネル <b class="mono">${myCh()}</b> が空いています。名前を書いて入るだけ。</p>`
-            : `
-              <h1 class="rm-title"><ruby>十八番<rt>おはこ</rt></ruby>、<br>かぶってない？</h1>
-              <p class="rm-lede">みんなの十八番を一枚の卓に貼っておく、カラオケのミキサー。歌ったら、フェーダーで採点。</p>`}
-          </header>
-          ${deskHtml({ title: deskTitle, strips: s })}
-          <div class="rm-form">
-            <label class="rm-namefield">
-              <span class="label-ja">テープに名前を書く <span class="mono rm-namefield__ch">→ ${myCh()}</span></span>
-              <input class="field rm-name" id="rm-name" maxlength="16" autocomplete="nickname" placeholder="なまえ" value="${esc(name)}">
-            </label>
-            ${mode === 'invite' ? `
-              <button class="btn btn--live rm-go" id="rm-join">${myCh()} で入る</button>
-              <button class="rm-link" id="rm-leave">この部屋ではなく、自分で部屋をつくる</button>`
-            : `
-              <div class="rm-actions">
-                <button class="btn btn--live rm-go" id="rm-create">部屋をつくる</button>
-                <button class="btn rm-go" id="rm-joinmode" aria-expanded="${mode === 'join'}">コードで入る</button>
-              </div>
-              <div class="rm-coderow" ${mode === 'join' ? '' : 'hidden'}>
-                <input class="rm-code num" id="rm-code" maxlength="4" inputmode="latin" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="····" aria-label="部屋コード4文字">
-                <button class="btn btn--live" id="rm-join">入る</button>
-              </div>
-              <button class="rm-demo" id="rm-demo">
-                <span class="rm-demo__k mono">DEMO</span>
-                <span class="rm-demo__t">見本の部屋で試す<small>金曜の二次会 ・ 4人が歌っている途中</small></span>
-                <span class="rm-demo__arrow mono" aria-hidden="true">→</span>
-              </button>`}
+        <section class="rm-invite card" hidden>
+          <div class="caption">招待されています</div>
+          <div class="rm-invite__code num" id="rm-icode"></div>
+          <div class="subhead" id="rm-iinfo"></div>
+        </section>
+
+        <form class="rm-card card" id="rm-form" autocomplete="off">
+          <div class="segmented" role="group" aria-label="入り方">
+            <button type="button" class="segmented__btn" data-mode="create">部屋をつくる</button>
+            <button type="button" class="segmented__btn" data-mode="join">コードで入る</button>
           </div>
-        </div>`;
-      desk = runDesk(el.querySelector('.rm-desk'), s);
-      desk.setMe(name);
-      wire();
-      intro();
+          <label class="rm-f"><span class="footnote">あなたの名前</span>
+            <input class="field" id="rm-name" maxlength="16" autocomplete="nickname" placeholder="例：はると" enterkeyhint="go">
+          </label>
+          <label class="rm-f" data-only="join"><span class="footnote">部屋のコード（4文字）</span>
+            <input class="field rm-code" id="rm-code" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCD" enterkeyhint="go">
+          </label>
+          <label class="rm-f" data-only="create"><span class="footnote">部屋の名前（なくてもOK）</span>
+            <input class="field" id="rm-room" maxlength="20" placeholder="例：金曜の二次会" enterkeyhint="go">
+          </label>
+          <button class="btn btn--primary btn--block" id="rm-go" type="submit"></button>
+          <button class="link rm-alt" id="rm-alt" type="button" hidden>自分で部屋をつくる</button>
+        </form>
+
+        <section>
+          <div class="list"><button class="list-row" id="rm-demo" type="button">
+            <span class="rm-tile">${icon('people')}</span>
+            <span class="grow"><span class="rm-t">見本の部屋で試す</span><span class="footnote rm-s">金曜の二次会・4人</span></span>
+            <span class="list-row__chev">${icon('chevron')}</span>
+          </button></div>
+        </section>
+
+        <section id="rm-recent" hidden>
+          <h2 class="section-header">最近の部屋</h2>
+          <div class="list" id="rm-recent-list"></div>
+        </section>
+      </div>`;
+
+    const $ = (s) => el.querySelector(s);
+    const nameEl = $('#rm-name'), codeEl = $('#rm-code'), roomEl = $('#rm-room'), goEl = $('#rm-go');
+    nameEl.value = loadHistory()[0]?.memberName || '';
+    codeEl.value = inviteCode;
+
+    function applyMode() {
+      const inv = mode === 'invite';
+      $('.rm-invite').hidden = !inv;
+      $('#rm-alt').hidden = !inv;
+      el.querySelectorAll('.segmented__btn').forEach((b) => {
+        const on = b.dataset.mode === (inv ? 'join' : mode);
+        b.setAttribute('aria-pressed', on);
+      });
+      el.querySelector('[data-only="join"]').hidden = mode !== 'join';
+      el.querySelector('[data-only="create"]').hidden = mode !== 'create';
+      goEl.textContent = mode === 'create' ? '部屋をつくる' : inv ? 'この部屋に入る' : '入る';
+      if (inv) $('#rm-icode').textContent = inviteCode;
     }
 
-    function intro() {
-      const G = gsap();
-      if (!G || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      G.timeline({ defaults: { ease: 'power3.out' } })
-        .from(el.querySelectorAll('.rm-head > *'), { y: 14, autoAlpha: 0, duration: 0.6, stagger: 0.07 }, 0)
-        .from(el.querySelectorAll('.rm-form > *'), { y: 10, autoAlpha: 0, duration: 0.5, stagger: 0.06 }, 0.55);
+    function leaveInvite() {
+      inviteCode = ''; codeEl.value = '';
+      history.replaceState(null, '', location.pathname);
+      mode = 'create'; applyMode();
     }
 
-    async function enter(fn) {
+    function renderRecent() {
+      const list = loadHistory().slice(0, 5);
+      $('#rm-recent').hidden = !list.length;
+      $('#rm-recent-list').innerHTML = list.map((h) => `
+        <button class="list-row" type="button" data-code="${esc(h.code)}" data-name="${esc(h.memberName)}">
+          <span class="grow"><span class="rm-t ellipsis">${esc(h.name)}</span>
+            <span class="footnote rm-s ellipsis"><span class="num">${esc(h.code)}</span>・${esc(h.memberName)}</span></span>
+          <span class="list-row__chev">${icon('chevron')}</span>
+        </button>`).join('');
+    }
+
+    async function enter(fn, onNotFound) {
       if (busy) return;
-      busy = true;
-      el.querySelector('.rm').classList.add('is-busy');
+      busy = true; goEl.disabled = true;
       try {
         const r = await fn();
-        await desk?.exit();
-        if (!dead) store.enterRoom(r.room, r.me);
+        store.enterRoom(r.room, r.me);   // 返事の room で画面が先に切り替わって unmount 済みでも、me を入れるために必ず呼ぶ
       } catch (e) {
-        busy = false;
-        el.querySelector('.rm')?.classList.remove('is-busy');
-        toast(e?.status === 404 ? 'その部屋は見つかりません' : '入れませんでした。もう一度どうぞ');
+        busy = false; goEl.disabled = false;
+        if (e?.status === 404) { toast('その部屋は見つかりません'); onNotFound?.(); }
+        else toast('入れませんでした。もう一度どうぞ');
       }
     }
-    const needName = () => {
-      if (name) return false;
-      desk?.shake(); el.querySelector('#rm-name')?.focus(); toast('テープに名前を書いてください');
-      return true;
-    };
 
-    function wire() {
-      const $ = (s) => el.querySelector(s);
-      const nameEl = $('#rm-name');
-      nameEl.addEventListener('input', () => { name = nameEl.value.trim(); desk.setMe(name); desk.bump(); });
-      nameEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') $(mode === 'home' ? '#rm-create' : '#rm-join')?.click(); });
-      $('#rm-create')?.addEventListener('click', () => { if (!needName()) enter(() => api.createRoom('カラオケ', name)); });
-      $('#rm-joinmode')?.addEventListener('click', () => {
-        mode = mode === 'join' ? 'home' : 'join';
-        const row = $('.rm-coderow');
-        row.hidden = mode !== 'join';
-        $('#rm-joinmode').setAttribute('aria-expanded', mode === 'join');
-        if (mode === 'join') { gsap()?.from(row, { y: -8, autoAlpha: 0, duration: 0.35, ease: 'power3.out' }); $('#rm-code').focus(); }
+    el.querySelectorAll('.segmented__btn').forEach((b) => b.addEventListener('click', () => {
+      if (mode === 'invite') { if (b.dataset.mode === 'create') leaveInvite(); return; }   // 招待中は「コードで入る」に固定
+      mode = b.dataset.mode; applyMode();
+      (mode === 'join' ? codeEl : nameEl).focus();
+    }));
+    $('#rm-alt').addEventListener('click', leaveInvite);
+    codeEl.addEventListener('input', () => { codeEl.value = cleanCode(codeEl.value); });
+
+    $('#rm-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = nameEl.value.trim();
+      if (!name) { toast('名前を入力してください'); nameEl.focus(); return; }
+      if (mode === 'create') return enter(() => api.createRoom(roomEl.value.trim() || 'カラオケ', name));
+      const code = mode === 'invite' ? inviteCode : cleanCode(codeEl.value);
+      if (code.length !== 4) { toast('部屋のコードは4文字です'); codeEl.focus(); return; }
+      enter(() => api.joinRoom(code, name), mode === 'invite' ? leaveInvite : undefined);
+    });
+
+    $('#rm-demo').addEventListener('click', () => enter(async () => {
+      await api.resetDemo();
+      return api.joinRoom('DEMO', nameEl.value.trim() || 'はると');
+    }));
+
+    $('#rm-recent-list').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-code]');
+      if (b) enter(() => api.joinRoom(b.dataset.code, b.dataset.name), () => { forget(b.dataset.code); renderRecent(); });
+    });
+
+    applyMode(); renderRecent();
+    if (inviteCode) {
+      api.getRoom(inviteCode).then(({ room }) => {
+        if (dead || mode !== 'invite') return;
+        $('#rm-iinfo').textContent = `${room.name}・${Object.keys(room.members).length}人`;
+      }).catch(() => {
+        if (dead || mode !== 'invite') return;
+        toast(`部屋 ${inviteCode} は見つかりませんでした`);
+        leaveInvite();
       });
-      const codeEl = $('#rm-code');
-      codeEl?.addEventListener('input', () => { codeEl.value = codeEl.value.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 4); });
-      codeEl?.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#rm-join').click(); });
-      $('#rm-join')?.addEventListener('click', () => {
-        const code = mode === 'invite' ? (invite?.room.code || urlCode) : codeEl.value;
-        if (code.length !== 4) { toast('部屋コードは4文字です'); codeEl?.focus(); return; }
-        if (!needName()) enter(() => api.joinRoom(code, name));
-      });
-      $('#rm-leave')?.addEventListener('click', () => {
-        history.replaceState(null, '', location.pathname);
-        mode = 'home'; invite = null; render();
-      });
-      $('#rm-demo')?.addEventListener('click', () => enter(async () => { await api.resetDemo(); return api.joinRoom('DEMO', name || 'はると'); }));
     }
 
-    if (mode !== 'invite') render();
-    else {
-      api.getRoom(urlCode).then(({ room }) => { if (!dead) { invite = { room }; render(); } })
-        .catch(() => {
-          if (dead) return;
-          toast(`部屋 ${urlCode} は見つかりませんでした`);
-          history.replaceState(null, '', location.pathname);
-          mode = 'home'; render();
-        });
-    }
-
-    return { unmount() { dead = true; desk?.stop(); } };
+    return { update() {}, unmount() { dead = true; } };
   },
 };

@@ -1,17 +1,17 @@
-// 卓の下半分：聞き手は「自分のフェーダー＋みんなの平均の針＋タグ＋拍手」、歌う本人は「みんなのフェーダーが上がっていく様子」。
-import { esc, gsap } from '/js/util.js';
-import { members, chLabel, scoreOf } from '/js/selectors.js';
-import { createFader, createNeedle } from './fader.js';
+// 採点の区画：聞き手は「縦スライダー＋大きな数字＋みんなの平均＋拍手＋タグ」、歌う本人は「みんなの採点」の横棒リスト。
+import { esc, gsap, icon, avatar } from '/js/util.js';
+import { members, scoreOf } from '/js/selectors.js';
+import { createFader, HOT } from './fader.js';
 
 const cheerTotal = (perf) => Object.values(perf.cheers || {}).reduce((a, b) => a + b, 0);
-const chNum = (m) => String(m?.channel ?? 0).padStart(2, '0');
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 
-/** 拍手ボタン（連打を数えて、止まったらまとめて送る） */
+/** 拍手ボタン（連打を数えて、止まったら 380ms 後にまとめて送る） */
 function wireCheer(root, ctx, getPerf) {
-  const btn = root.querySelector('.dk-cheer__btn');
-  const out = root.querySelector('.dk-cheer__n');
+  const btn = root.querySelector('.rt-cheer');
+  const out = root.querySelector('.rt-cheer__n');
   let pending = 0, timer = 0, server = 0;
-  const show = () => { out.textContent = String(server + pending).padStart(3, '0'); };
+  const show = () => { if (out) out.textContent = String(server + pending); };
   const flush = async () => {
     const st = ctx.store.state, perf = getPerf();
     while (pending > 0) {
@@ -25,50 +25,43 @@ function wireCheer(root, ctx, getPerf) {
   btn?.addEventListener('click', () => {
     pending++;
     show();
-    const g = gsap();
-    if (g) {
-      g.fromTo(btn, { scale: 0.92 }, { scale: 1, duration: 0.5, ease: 'elastic.out(1,0.4)' });
-      g.fromTo(out, { y: -4 }, { y: 0, duration: 0.3, ease: 'power2.out' });
-    }
+    gsap()?.fromTo(btn, { scale: 0.94 }, { scale: 1, duration: 0.28, ease: 'power2.out' });
     clearTimeout(timer);
     timer = setTimeout(flush, 380);
   });
   return { set(total) { server = total; show(); }, destroy() { clearTimeout(timer); if (pending) flush(); } };
 }
 
-const CHEER_HTML = `
-  <div class="dk-cheer">
-    <button class="btn dk-cheer__btn" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 11 L9 4 M8 12 L13 3 M11 13 L16 6 M4 15 Q10 19 16 12"/></svg>拍手</button>
-    <span class="dk-cheer__tot"><span class="label">CLAP</span><span class="num dk-cheer__n">000</span></span>
-  </div>`;
-
 export function createListenerDesk(host, ctx, perf0) {
   const tagsAll = ctx.store.state.meta.ratingTags || [];
   host.innerHTML = `
-    <div class="panel st-desk st-desk--listen">
-      <div class="dk-head">
-        <span class="label-ja">あなたのフェーダー</span>
-        <span class="dk-state label-ja"></span>
-      </div>
-      <div class="dk-grid">
-        <div class="dk-strip"></div>
-        <div class="dk-side">
-          <div class="dk-read"><span class="num dk-val">00</span><span class="dk-unit num">/100</span></div>
-          <p class="dk-status">つまみを上げて、離すと確定</p>
-          <div class="dk-needle"></div>
-          <p class="dk-count"></p>
-          ${CHEER_HTML}
+    <h2 class="section-header">採点</h2>
+    <div class="card rt">
+      <div class="rt-grid">
+        <div class="rt-strip"></div>
+        <div class="rt-side">
+          <div class="rt-read"><span class="rt-val num">0</span><span class="rt-unit">点</span></div>
+          <p class="rt-status footnote">なぞって上下、離すと送信</p>
+          <div class="rt-avg">
+            <span class="footnote">みんなの平均</span>
+            <span class="rt-avg__v num is-empty">まだありません</span>
+            <span class="rt-count caption"></span>
+          </div>
+          <button class="btn rt-cheer" type="button" aria-label="拍手">${icon('hands')}<span>拍手</span><span class="rt-cheer__n num">0</span></button>
         </div>
       </div>
-      <div class="dk-tags" role="group" aria-label="タグ（3つまで）">
-        ${tagsAll.map((t) => `<button class="chip" type="button" aria-pressed="false" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}
+      <div class="rt-tags-wrap">
+        <p class="footnote rt-tags-label">ひとこと（3つまで）</p>
+        <div class="rt-tags" role="group" aria-label="タグ（3つまで）">
+          ${tagsAll.map((t) => `<button class="chip" type="button" aria-pressed="false" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}
+        </div>
       </div>
     </div>`;
-  const root = host.firstElementChild;
-  const val = root.querySelector('.dk-val');
-  const status = root.querySelector('.dk-status');
-  const stateEl = root.querySelector('.dk-state');
-  const countEl = root.querySelector('.dk-count');
+  const root = host.querySelector('.rt');
+  const val = root.querySelector('.rt-val');
+  const status = root.querySelector('.rt-status');
+  const avgEl = root.querySelector('.rt-avg__v');
+  const countEl = root.querySelector('.rt-count');
   let perf = perf0;
   let tags = [];
   let tagTimer = 0;
@@ -76,47 +69,46 @@ export function createListenerDesk(host, ctx, perf0) {
   const mine0 = perf0.ratings?.[me().id];
   if (mine0) tags = [...(mine0.tags || [])];
 
-  const needle = createNeedle(root.querySelector('.dk-needle'), { label: 'MIX AVG' });
-  const fader = createFader(root.querySelector('.dk-strip'), {
+  const setStatus = (html, done = false) => { status.innerHTML = html; status.classList.toggle('is-done', done); };
+  const fader = createFader(root.querySelector('.rt-strip'), {
     value: mine0?.score ?? null,
-    onMove: () => { status.textContent = '離すと確定'; },
+    onMove: () => setStatus('離すと送信'),
     onCommit: (v) => send(v),
   });
-  root.querySelector('.dk-strip').addEventListener('fader:display', (e) => {
-    val.textContent = String(e.detail).padStart(2, '0');
-    val.classList.toggle('is-hot', e.detail >= 80);
+  root.querySelector('.rt-strip').addEventListener('fader:display', (e) => {
+    val.textContent = String(e.detail);
+    val.classList.toggle('is-hot', e.detail >= HOT);
   });
   const cheer = wireCheer(root, ctx, () => perf);
 
   async function send(v) {
     const st = ctx.store.state;
-    status.textContent = '送信中…';
+    setStatus('送信中…');
     try {
       await ctx.api.rate(st.room.code, st.me.id, perf.id, { score: v, tags });
       fader.setRated(v);
       ctx.store.emit('pulse', { kind: 'fader', strength: v / 100 });
-      status.textContent = `確定 ${v}。動かせば上書き`;
-      root.classList.remove('is-commit'); void root.offsetWidth; root.classList.add('is-commit');
-      needle.kick(5 + v / 12);
+      setStatus(`${CHECK}送信済み`, true);
+      gsap()?.fromTo(val, { scale: 1.08 }, { scale: 1, duration: 0.3, ease: 'power2.out' });
     } catch (e) {
-      status.textContent = '送れませんでした。もう一度離してください';
+      setStatus('送れませんでした。もう一度離してください');
       ctx.toast(e.body?.error === 'not_rateable' ? 'まだ採点できない曲です' : '採点を送れませんでした');
     }
   }
 
-  root.querySelector('.dk-tags').addEventListener('click', (e) => {
+  root.querySelector('.rt-tags').addEventListener('click', (e) => {
     const b = e.target.closest('.chip');
     if (!b) return;
     const t = b.dataset.tag;
     if (tags.includes(t)) tags = tags.filter((x) => x !== t);
     else if (tags.length < 3) tags = [...tags, t];
-    else { ctx.toast('タグは3つまで'); return; }
+    else { ctx.toast('タグは3つまでです'); return; }
     paintTags();
     if (fader.committed != null) { clearTimeout(tagTimer); tagTimer = setTimeout(() => send(fader.committed), 450); }
-    else status.textContent = 'タグはフェーダーを離したときに一緒に送ります';
+    else setStatus('タグは点数と一緒に送ります');
   });
   function paintTags() {
-    for (const b of root.querySelectorAll('.dk-tags .chip')) b.setAttribute('aria-pressed', String(tags.includes(b.dataset.tag)));
+    for (const b of root.querySelectorAll('.rt-tags .chip')) b.setAttribute('aria-pressed', String(tags.includes(b.dataset.tag)));
   }
   paintTags();
 
@@ -126,92 +118,72 @@ export function createListenerDesk(host, ctx, perf0) {
     const mine = p.ratings?.[me().id];
     fader.setRated(mine?.score ?? null);
     const others = members(room).filter((m) => m.id !== p.memberId);
-    countEl.innerHTML = `<span class="num">${s.count}/${others.length}</span> 人が採点${s.avg != null ? ` ・ 平均 <span class="num">${s.avg.toFixed(1)}</span>` : ''}`;
-    needle.set(s.avg);
-    stateEl.textContent = mine ? `確定済み ${mine.score}` : '未採点';
-    stateEl.classList.toggle('is-done', !!mine);
-    if (mine && !fader.dragging && status.textContent.startsWith('つまみ')) status.textContent = `確定 ${mine.score}。動かせば上書き`;
-    fader.setGhosts(mine ? Object.entries(p.ratings).filter(([id]) => id !== me().id)
-      .map(([id, r]) => ({ v: r.score, ch: chNum(room.members[id]) })) : []);
+    avgEl.textContent = s.avg != null ? s.avg.toFixed(1) : 'まだありません';
+    avgEl.classList.toggle('is-empty', s.avg == null);
+    countEl.textContent = `${others.length}人中 ${s.count}人が採点`;
+    if (mine && !fader.dragging && !status.classList.contains('is-done') && !/送信中/.test(status.textContent)) setStatus(`${CHECK}送信済み`, true);
     cheer.set(cheerTotal(p));
   }
   update(perf0, ctx.store.state.room);
-  return { update, get busy() { return fader.dragging; }, destroy() { clearTimeout(tagTimer); cheer.destroy(); needle.destroy(); fader.destroy(); host.innerHTML = ''; } };
+  return { update, get busy() { return fader.dragging; }, destroy() { clearTimeout(tagTimer); cheer.destroy(); fader.destroy(); host.innerHTML = ''; } };
 }
 
-/** 歌う本人の画面：ほかのメンバーのフェーダーが SSE で届くたびに上がる */
+/** 歌う本人の画面：みんなの採点が届くたびに、その人の横棒が伸びる */
 export function createMonitorDesk(host, ctx, perf0) {
-  const MT = 12, MB = 150, yOf = (v) => MB - (v / 100) * (MB - MT);
-  const strip = (m) => {
-    let t = '';
-    for (let v = 0; v <= 100; v += 10) t += `<line class="mn-tick${v % 50 === 0 ? ' is-major' : ''}" x1="${v % 50 ? 14 : 10}" x2="19" y1="${yOf(v)}" y2="${yOf(v)}"/><line class="mn-tick${v % 50 === 0 ? ' is-major' : ''}" x1="29" x2="${v % 50 ? 34 : 38}" y1="${yOf(v)}" y2="${yOf(v)}"/>`;
-    return `
-      <div class="mn-strip" data-id="${m.id}">
-        <span class="num mn-val">--</span>
-        <svg viewBox="0 0 48 162" aria-hidden="true">${t}
-          <rect class="mn-groove" x="21" y="${MT - 4}" width="6" height="${MB - MT + 8}" rx="3"/>
-          <line class="mn-level" x1="24" x2="24" y1="${MB}" y2="${MB}"/>
-          <g class="mn-knob" transform="translate(0 ${MB})"><rect x="9" y="-8" width="30" height="16" rx="2"/><line x1="11" x2="37" y1="0" y2="0"/></g>
-        </svg>
-        <span class="ch">${chLabel(m)}</span>
-        <span class="mn-name ellipsis">${esc(m.name)}</span>
-      </div>`;
-  };
   const room0 = ctx.store.state.room;
   const others = members(room0).filter((m) => m.id !== perf0.memberId);
   host.innerHTML = `
-    <div class="panel st-desk st-desk--mon">
-      <div class="dk-head"><span class="label-ja">みんなのフェーダー</span><span class="dk-state label-ja mn-count"></span></div>
-      <p class="mn-lead">みんなのフェーダーが、ここに上がってきます</p>
-      <div class="mn-grid">
-        <div class="mn-strips">${others.map(strip).join('')}</div>
-        <div class="mn-side">
-          <div class="dk-needle"></div>
-          <div class="dk-read"><span class="num dk-val">--</span><span class="dk-unit num">AVG</span></div>
-          <div class="mn-clap"><span class="label">CLAP</span><span class="num mn-clap__n">000</span></div>
+    <h2 class="section-header">みんなの採点</h2>
+    <div class="list mn">
+      <div class="list-row mn-head">
+        <div class="grow">
+          <div class="mn-avg"><span class="mn-avg__v num is-empty">0</span><span class="mn-avg__u">点</span></div>
+          <div class="caption mn-count"></div>
         </div>
+        <div class="mn-clap" aria-label="拍手の数">${icon('hands')}<span class="num mn-clap__n">0</span></div>
       </div>
+      ${others.map((m) => `
+        <div class="list-row mn-row" data-id="${esc(m.id)}" style="--sep-inset: 64px">
+          ${avatar(m)}
+          <div class="grow">
+            <div class="mn-line"><span class="mn-name ellipsis">${esc(m.name)}</span><span class="mn-val num">まだ</span></div>
+            <div class="mn-bar"><span class="mn-bar__fill"></span></div>
+          </div>
+        </div>`).join('')}
     </div>`;
-  const root = host.firstElementChild;
-  const needle = createNeedle(root.querySelector('.dk-needle'), { label: 'MIX AVG' });
+  const root = host.querySelector('.mn');
   const shown = {};   // memberId → 表示中の値
   let lastClap = null;
 
-  function moveStrip(el, v, isNew) {
-    const knob = el.querySelector('.mn-knob'), level = el.querySelector('.mn-level'), out = el.querySelector('.mn-val');
-    const o = { v: shown[el.dataset.id] ?? 0 };
-    const draw = () => {
-      const y = yOf(o.v);
-      knob.setAttribute('transform', `translate(0 ${y.toFixed(2)})`);
-      level.setAttribute('y2', y.toFixed(2));
-      out.textContent = String(Math.round(o.v)).padStart(2, '0');
-    };
-    const g = gsap();
-    if (g) g.to(o, { v, duration: isNew ? 1.6 : 0.6, ease: isNew ? 'elastic.out(1,0.45)' : 'power3.out', onUpdate: draw });
-    else { o.v = v; draw(); }
-    shown[el.dataset.id] = v;
-    el.classList.add('is-in');
-    el.classList.toggle('is-hot', v >= 80);
-    if (isNew) { el.classList.remove('is-new'); void el.offsetWidth; el.classList.add('is-new'); }
-  }
-
   function update(p) {
     const s = scoreOf(p);
-    for (const el of root.querySelectorAll('.mn-strip')) {
-      const r = p.ratings?.[el.dataset.id];
-      if (r && shown[el.dataset.id] !== r.score) moveStrip(el, r.score, shown[el.dataset.id] == null);
+    for (const el of root.querySelectorAll('.mn-row')) {
+      const id = el.dataset.id;
+      const r = p.ratings?.[id];
+      if (!r || shown[id] === r.score) continue;
+      const fresh = shown[id] == null;
+      shown[id] = r.score;
+      const fill = el.querySelector('.mn-bar__fill');
+      fill.classList.toggle('is-hot', r.score >= HOT);
+      requestAnimationFrame(() => { fill.style.transform = `scaleX(${r.score / 100})`; });
+      const out = el.querySelector('.mn-val');
+      const g = gsap();
+      if (g) { const o = { v: fresh ? 0 : Number(out.textContent) || 0 }; g.to(o, { v: r.score, duration: 0.6, ease: 'power2.out', onUpdate: () => { out.textContent = String(Math.round(o.v)); } }); }
+      else out.textContent = String(r.score);
+      el.classList.add('is-in');
+      if (fresh) { el.classList.remove('is-new'); void el.offsetWidth; el.classList.add('is-new'); }
     }
-    root.querySelector('.mn-count').textContent = `${s.count}/${others.length} 人`;
-    const v = root.querySelector('.dk-val');
-    v.textContent = s.avg != null ? s.avg.toFixed(1) : '--';
-    v.classList.toggle('is-hot', (s.avg ?? 0) >= 80);
-    needle.set(s.avg);
+    root.querySelector('.mn-count').textContent = `平均 ・ ${others.length}人中 ${s.count}人が採点`;
+    const v = root.querySelector('.mn-avg__v');
+    v.textContent = s.avg != null ? s.avg.toFixed(1) : '0';
+    v.classList.toggle('is-empty', s.avg == null);
+    v.classList.toggle('is-hot', (s.avg ?? 0) >= HOT);
     const clap = cheerTotal(p);
     const out = root.querySelector('.mn-clap__n');
-    out.textContent = String(clap).padStart(3, '0');
-    if (lastClap != null && clap > lastClap) { needle.kick(3); gsap()?.fromTo(out, { scale: 1.35 }, { scale: 1, duration: 0.5, ease: 'power3.out' }); }
+    out.textContent = String(clap);
+    if (lastClap != null && clap > lastClap) gsap()?.fromTo(root.querySelector('.mn-clap'), { scale: 1.15 }, { scale: 1, duration: 0.3, ease: 'power2.out' });
     lastClap = clap;
   }
   update(perf0);
-  return { update, busy: false, destroy() { needle.destroy(); host.innerHTML = ''; } };
+  return { update, busy: false, destroy() { host.innerHTML = ''; } };
 }

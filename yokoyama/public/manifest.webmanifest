@@ -1,7 +1,7 @@
 {
-  "name": "JUHACHI — 十八番ミキサー",
-  "short_name": "JUHACHI",
-  "description": "カラオケの十八番を被らせず、歌った曲をみんなでフェーダー採点するグループ用アプリ",
+  "name": "オレウタ",
+  "short_name": "オレウタ",
+  "description": "カラオケの推し曲をグループで共有して、いちばん歌える人が「オレウタ」。歌ったらみんなで採点するアプリ",
   "lang": "ja",
   "start_url": "/",
   "scope": "/",

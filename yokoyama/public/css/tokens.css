@@ -93,6 +93,7 @@
     --sys-shadow-thumb: 0 3px 8px rgba(0, 0, 0, 0.4);
     --sys-shadow-sheet: 0 -6px 30px rgba(0, 0, 0, 0.5);
     --sys-dim: rgba(0, 0, 0, 0.5);
+    --sys-sheet: #1c1c1e; /* ダークのシートは地より一段明るく */
     --av-1: #0a84ff; --av-2: #30d158; --av-3: #ff9f0a; --av-4: #ff375f;
     --av-5: #bf5af2; --av-6: #40c8e0; --av-7: #5e5ce6; --av-8: #ac8e68;
     --live-soft: rgba(48, 209, 88, 0.18);

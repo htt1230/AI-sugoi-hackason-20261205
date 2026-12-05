@@ -32,20 +32,20 @@ await mio.waitForTimeout(900);
 await mio.screenshot({ path: `${dir}/stage-listen-0.png` });
 
 // フェーダーを掴んで上げる
-const box = await mio.locator('.fd').boundingBox();
-const yOf = (v) => box.y + ((300 - v * 2.8) / 320) * box.height;
-const x = box.x + (56 / 132) * box.width;
+const box = await mio.locator('.vs').boundingBox();
+const yOf = (v) => box.y + box.height * (1 - v / 100) - 0.5;
+const x = box.x + box.width / 2;
 await mio.mouse.move(x, yOf(0));
 await mio.mouse.down();
 for (let v = 0; v <= 93; v += 3) { await mio.mouse.move(x, yOf(v)); await mio.waitForTimeout(16); }
 await mio.waitForTimeout(500);
 await mio.screenshot({ path: `${dir}/stage-listen-drag.png` });
-const during = await mio.evaluate(() => ({ val: document.querySelector('.dk-val').textContent, now: document.querySelector('.fd').getAttribute('aria-valuenow'), scrollY }));
+const during = await mio.evaluate(() => ({ val: document.querySelector('.rt-val').textContent, now: document.querySelector('.vs').getAttribute('aria-valuenow'), scrollY }));
 await mio.mouse.up();
-await mio.click('.dk-tags .chip[data-tag="鳥肌"]');
+await mio.click('.rt-tags .chip[data-tag="鳥肌"]');
 await mio.waitForTimeout(900);
 // 拍手を5連打
-for (let i = 0; i < 5; i++) { await mio.click('.dk-cheer__btn'); await mio.waitForTimeout(60); }
+for (let i = 0; i < 5; i++) { await mio.click('.rt-cheer'); await mio.waitForTimeout(60); }
 await mio.waitForTimeout(1200);
 await mio.screenshot({ path: `${dir}/stage-listen-after.png` });
 const room = await mio.evaluate(() => fetch('/api/rooms/DEMO').then((r) => r.json()));

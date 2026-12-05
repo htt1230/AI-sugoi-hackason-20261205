@@ -1,21 +1,33 @@
-// 曲を順番に入れる：自分の十八番からワンタップ／MusicBrainz の簡易検索（500ms 待ってから、連打しない）。
-import { esc } from '/js/util.js';
+// 曲を入れる：自分の十八番からワンタップ（.list の行の「＋」）／MusicBrainz の簡易検索（500ms 待ってから、連打しない）。
+import { esc, icon, levelBadge } from '/js/util.js';
 import { juhachibanOf } from '/js/selectors.js';
+import { coverUrl } from '/js/api.js';
 
 const songOf = (x) => ({ mbid: x.mbid ?? null, title: x.title, artist: x.artist, artistMbid: x.artistMbid ?? null,
   releaseId: x.releaseId ?? null, lengthMs: x.lengthMs ?? null, year: x.year ?? null, tags: x.tags || [] });
 
+/** 小さなジャケット（無ければ淡い面に音符） */
+export function thumb(song, cls = 'ad-thumb') {
+  const url = coverUrl(song.releaseId, 250);
+  return `<span class="${cls}">${icon('music')}${url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+}
+
+const row = (attr, song, sub) => `
+  <button class="list-row ad-row" type="button" ${attr} style="--sep-inset: 68px">
+    ${thumb(song)}
+    <span class="grow"><span class="ad-t ellipsis">${esc(song.title)}</span><span class="ad-a ellipsis">${sub}</span></span>
+    <span class="ad-plus" aria-hidden="true">${icon('plus')}</span>
+  </button>`;
+
 export function createAdd(host, ctx) {
   host.innerHTML = `
-    <div class="ad">
-      <div class="ad-head"><span class="label-ja">曲を入れる</span><span class="label-ja ad-hint">十八番はワンタップ</span></div>
-      <div class="ad-mine"></div>
-      <label class="ad-search">
-        <span class="sr-only">ほかの曲を探す</span>
-        <input class="field" type="search" placeholder="ほかの曲を探す（曲名・歌手）" autocomplete="off" />
-      </label>
-      <div class="ad-results" aria-live="polite"></div>
-    </div>`;
+    <h2 class="section-header">曲を入れる</h2>
+    <div class="ad-mine"></div>
+    <label class="ad-search">
+      <span class="sr-only">ほかの曲を探す</span>
+      <input class="field field--search" type="search" placeholder="ほかの曲を探す（曲名・歌手）" autocomplete="off" enterkeyhint="search" />
+    </label>
+    <div class="ad-results" aria-live="polite"></div>`;
   const mineEl = host.querySelector('.ad-mine');
   const input = host.querySelector('input');
   const resEl = host.querySelector('.ad-results');
@@ -33,6 +45,7 @@ export function createAdd(host, ctx) {
   }
 
   mineEl.addEventListener('click', (e) => {
+    if (e.target.closest('[data-go]')) { ctx.navigate('juhachiban'); return; }
     const b = e.target.closest('[data-j]');
     if (!b) return;
     const j = ctx.store.state.room.juhachiban.find((x) => x.id === b.dataset.j);
@@ -48,16 +61,14 @@ export function createAdd(host, ctx) {
     const q = wanted;
     if (!q || q === lastQ) return;
     inflight = true; lastQ = q;
-    resEl.innerHTML = '<p class="ad-msg label-ja">検索中…</p>';
+    resEl.innerHTML = '<p class="ad-msg footnote">検索中…</p>';
     try {
       const r = await ctx.api.search(q);
       items = (r.items || []).slice(0, 6);
-      resEl.innerHTML = items.length ? items.map((s, i) => `
-        <div class="ad-row">
-          <div class="grow"><div class="ad-t ellipsis">${esc(s.title)}</div><div class="ad-a ellipsis">${esc(s.artist)}${s.year ? ` · <span class="num">${s.year}</span>` : ''}</div></div>
-          <button class="btn btn--sm" type="button" data-r="${i}">入れる</button>
-        </div>`).join('') : '<p class="ad-msg">見つかりませんでした</p>';
-    } catch { resEl.innerHTML = '<p class="ad-msg">検索できませんでした。少し待ってからもう一度</p>'; }
+      resEl.innerHTML = items.length
+        ? `<div class="list">${items.map((s, i) => row(`data-r="${i}"`, s, `${esc(s.artist)}${s.year ? ` · <span class="num">${s.year}</span>` : ''}`)).join('')}</div>`
+        : '<p class="ad-msg footnote">見つかりませんでした</p>';
+    } catch { resEl.innerHTML = '<p class="ad-msg footnote">検索できませんでした。少し待ってからもう一度</p>'; }
     inflight = false;
     if (wanted !== lastQ) run();
   }
@@ -71,16 +82,14 @@ export function createAdd(host, ctx) {
   return {
     update(state) {
       const mine = juhachibanOf(state.room, state.me.id);
-      const s = mine.map((j) => j.id).join(',');
+      const s = mine.map((j) => `${j.id}:${j.level}`).join(',');
       if (s === sig) return;
       sig = s;
-      mineEl.innerHTML = mine.length ? mine.map((j) => `
-        <button class="ad-tape" type="button" data-j="${esc(j.id)}">
-          <span class="ad-tape__plus" aria-hidden="true">+</span>
-          <span class="grow"><span class="ad-t ellipsis">${esc(j.title)}</span><span class="ad-a ellipsis">${esc(j.artist)}</span></span>
-        </button>`).join('')
-        : `<button class="ad-empty" type="button" data-go="juhachiban">十八番がまだありません。登録すると、ここからワンタップで入れられます</button>`;
-      mineEl.querySelector('[data-go]')?.addEventListener('click', () => ctx.navigate('juhachiban'));
+      mineEl.innerHTML = mine.length
+        ? `<div class="list">${mine.map((j) => row(`data-j="${esc(j.id)}"`, j, `${esc(j.artist)} ${levelBadge(j.level)}`)).join('')}</div>`
+        : `<div class="list"><button class="list-row" type="button" data-go="juhachiban">
+             <span class="grow footnote">十八番がまだありません。登録すると、ここからワンタップで入れられます</span>
+             <span class="list-row__chev" aria-hidden="true">›</span></button></div>`;
     },
     destroy() { clearTimeout(timer); host.innerHTML = ''; },
   };

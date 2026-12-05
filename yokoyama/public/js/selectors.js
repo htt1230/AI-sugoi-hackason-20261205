@@ -9,8 +9,33 @@ export const member = (room, id) => room.members[id] || null;
 export const chLabel = (m) => `CH${String(m?.channel ?? 0).padStart(2, '0')}`;
 
 export const juhachibanOf = (room, memberId) => room.juhachiban.filter((j) => j.memberId === memberId);
-/** 曲がだれかの十八番か → entry（無ければ null） */
-export const claimOf = (room, song) => room.juhachiban.find((j) => sameSong(j, song)) || null;
+/** 同じ曲を推し曲にしている全員の entry（「どれくらい歌える？」の高い順） */
+export const claimsOf = (room, song) => room.juhachiban.filter((j) => sameSong(j, song)).sort((a, b) => (b.level ?? 4) - (a.level ?? 4) || a.createdAt - b.createdAt);
+/**
+ * オレウタ（相方 ebina の決まり）：同じ曲を推し曲にした人のうち、level がいちばん高い人がその曲の「オレウタ」。同率は全員。
+ * 1人だけが登録した曲も、その人のオレウタ。→ オレウタの entry の配列
+ */
+export function oreutaOf(room, song) {
+  const all = claimsOf(room, song);
+  if (!all.length) return [];
+  const top = all[0].level ?? 4;
+  return all.filter((j) => (j.level ?? 4) === top);
+}
+/** この entry はオレウタか */
+export const isOreuta = (room, entry) => oreutaOf(room, entry).some((j) => j.id === entry.id);
+/** 曲のオレウタの代表（いちばん高い人の entry。無ければ null）。前の版の「だれの十八番か」の代わり */
+export const claimOf = (room, song) => claimsOf(room, song)[0] || null;
+/** 部屋で2人以上が推し曲にしている曲の数（オレウタ争い） */
+export const contestedCount = (room) => {
+  const seen = new Set(); let n = 0;
+  for (const j of room.juhachiban) {
+    if (seen.has(j.id)) continue;
+    const all = claimsOf(room, j);
+    all.forEach((x) => seen.add(x.id));
+    if (new Set(all.map((x) => x.memberId)).size > 1) n++;
+  }
+  return n;
+};
 /** 同じ歌手を十八番にしている他の人の entry（被りではないが「近い」） */
 export const sameArtistClaims = (room, song, exceptMemberId) =>
   room.juhachiban.filter((j) => j.memberId !== exceptMemberId && sameArtist(j, song) && !sameSong(j, song));

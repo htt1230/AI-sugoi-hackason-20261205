@@ -14,8 +14,8 @@ export function avatar(member, size = '') {
 /** 「どれくらい歌える？」の段階（ebina のおはこの「どれくらい聴く？」から取り込み）。十八番の level に入る */
 export const LEVELS = [
   { v: 5, label: 'いつも歌う', cls: 'badge--gold' },
-  { v: 4, label: 'よく歌う', cls: '' },
-  { v: 3, label: 'ときどき', cls: '' },
+  { v: 4, label: 'よく歌う', cls: 'badge--blue' },
+  { v: 3, label: 'ときどき', cls: 'badge--blue' },
   { v: 2, label: 'たまに', cls: 'badge--gray' },
   { v: 1, label: '練習中', cls: 'badge--gray' },
 ];
@@ -66,6 +66,11 @@ const P = {
   personPlus: '<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>',
   qr: '<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h3v3h-3zM20.5 14v.01M17 20.5h3.5V17"/>',
   chevron: '<path d="m9 5 7 7-7 7"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  crown: '<path class="fillable" d="M4 8l4 4 4-7 4 7 4-4-1.5 10h-13z"/>',
+  star: '<path class="fillable" d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  flame: '<path class="fillable" d="M12 21c-4 0-6.5-2.7-6.5-6.2 0-3.6 2.8-5.6 4-8.8 2.5 1.8 3 3.8 3 5.5 1-.6 1.8-1.7 2-3 2 1.8 4 4 4 6.5 0 3.5-2.5 6-6.5 6z"/>',
+  sparkle: '<path class="fillable" d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>',
   share: '<path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',

@@ -1,116 +1,36 @@
-/* room：最初の画面。卓（チャンネルストリップ）＋テープに名前を書くフォーム */
-.view--room { min-height: calc(100dvh - 8px); }
-.rm { display: grid; gap: 18px; padding: max(22px, env(safe-area-inset-top)) 0 calc(170px + env(safe-area-inset-bottom)); }
-.rm.is-busy { pointer-events: none; }
+/* room：最初の画面。iOS の部品（.card .segmented .field .list）をそのまま使い、足りない余白だけここで補う */
+.rm { display: grid; gap: 20px; padding-top: calc(28px + env(safe-area-inset-top)); }
+.rm [hidden] { display: none !important; }
 
-/* 見出し */
-.rm-head { display: grid; gap: 10px; }
-.rm-brand { display: flex; align-items: baseline; gap: 12px; }
-.rm-brand__mark { font: 700 13px/1 var(--font-mono); letter-spacing: 0.32em; }
-.rm-brand__sub { font: 500 12px/1 var(--font-sans); color: var(--ink-2); letter-spacing: 0.08em; }
-.rm-brand::after { content: ""; flex: 1; height: 1px; background: var(--line); align-self: center; }
-.rm-title { margin: 8px 0 0; font: 700 clamp(30px, 8.8vw, 42px)/1.22 var(--font-sans); letter-spacing: -0.01em; }
-.rm-title ruby { ruby-align: center; }
-.rm-title rt { font: 500 11px/1 var(--font-mono); letter-spacing: 0.3em; color: var(--ink-2); padding-bottom: 4px; }
-.rm-lede { margin: 0; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
-.rm-lede b { color: var(--ink); font-weight: 700; }
-.rm-invite { margin: 8px 0 0; }
-.rm-invite .onair { font: 700 13px/1 var(--font-sans); letter-spacing: 0.08em; }
-
-/* 招待：部屋コードの表示（等幅の4桁） */
-.rm-codeview { display: flex; gap: 8px; }
-.rm-codeview span {
-  display: grid; place-items: center; width: 56px; height: 68px;
-  border: 1px solid var(--line-strong); border-radius: var(--r-s);
-  font: 700 38px/1 var(--font-mono); background: var(--bg-2);
+.rm-hero { display: grid; gap: 4px; }
+.rm-icon {
+  width: 64px; height: 64px; margin-bottom: 14px; border-radius: 14px;
+  display: grid; place-items: center; background: var(--sys-green); color: #fff;
 }
+.rm-icon svg { width: 36px; height: 36px; stroke-width: 1.7; }
+.rm-hero .large-title { margin: 0; }
 
-/* 卓 */
-.rm-desk { border: 1px solid var(--line-strong); border-radius: var(--r-m); background: color-mix(in srgb, var(--bg-2) 94%, transparent); padding: 10px 6px 12px; }
-.rm-desk__head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 6px 8px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
-.rm-desk__n { color: var(--ink-2); }
-.rm-strips { display: grid; grid-template-columns: repeat(var(--n), 1fr); }
-.rm-strip { display: grid; justify-items: center; gap: 8px; position: relative; }
-.rm-strip + .rm-strip { border-left: 1px solid var(--line); }
+.rm-invite { display: grid; gap: 2px; justify-items: center; text-align: center; padding: 18px 16px; }
+.rm-invite__code { font: 700 44px/1.1 var(--font-rounded); letter-spacing: 0.24em; text-indent: 0.24em; }
 
-/* マスキングテープ：骨白（寒色寄り）。端はちぎれ、縦書きで名前 */
-.rm-tape {
-  width: 28px; height: 74px; rotate: var(--tilt, 0deg);
-  display: grid; place-items: center;
-  background: var(--tape); color: var(--tape-ink);
-  clip-path: var(--tape-clip-v);
-  writing-mode: vertical-rl; font: 700 13px/1 var(--font-sans); letter-spacing: 0.08em;
-  overflow: hidden; white-space: nowrap;
-}
-.rm-tape span { max-height: 64px; overflow: hidden; text-overflow: clip; }
-.rm-tape.is-blank { background: transparent; outline: 1px dashed var(--line-strong); outline-offset: -1px; clip-path: none; rotate: 0deg; }
-.rm-strip.is-me .rm-tape.is-blank { outline-color: var(--live); }
-
-.rm-knob { width: 18px; height: 18px; border: 1px solid var(--line-strong); border-radius: 50%; position: relative; }
-.rm-knob i { position: absolute; left: 50%; top: 2px; width: 1px; height: 6px; background: var(--ink-2); transform-origin: 50% 6.5px; transform: translateX(-50%) rotate(var(--r, 0deg)); }
-.rm-strip.is-empty .rm-knob { opacity: 0.65; }
-
-.rm-fader { position: relative; width: 44px; height: 100px; }
-.rm-track { position: absolute; left: 50%; top: 6px; bottom: 6px; width: 1px; background: var(--line-strong); }
-/* 目盛り：溝の左に短い横線 */
-.rm-scale {
-  position: absolute; left: calc(50% - 12px); top: 6px; bottom: 6px; width: 6px;
-  background: repeating-linear-gradient(to bottom, var(--line-strong) 0 1px, transparent 1px 11px);
-}
-/* メーター：溝の右の細い段々（LED の列） */
-.rm-meter { position: absolute; left: calc(50% + 9px); top: 6px; bottom: 6px; width: 3px; overflow: hidden; }
-.rm-meter i {
-  position: absolute; inset: 0; transform-origin: 50% 100%; transform: scaleY(0);
-  background: repeating-linear-gradient(to top, var(--ink) 0 3px, transparent 3px 5px);
-  opacity: 0.8;
-}
-.rm-strip.is-me .rm-meter i { background: repeating-linear-gradient(to top, var(--live) 0 3px, transparent 3px 5px); opacity: 1; }
-/* フェーダーのつまみ：中央に1本の指示線 */
-.rm-cap {
-  position: absolute; left: calc(50% - 12px); top: 0; width: 24px; height: 12px;
-  background: var(--panel-2); border: 1px solid var(--ink-2); border-radius: 2px;
-}
-.rm-cap::after { content: ""; position: absolute; left: 3px; right: 3px; top: 50%; height: 1px; background: var(--ink); }
-.rm-strip.is-me .rm-cap { border-color: var(--live); }
-.rm-strip.is-me .rm-cap::after { background: var(--live); }
-.rm-strip.is-empty .rm-cap { border-color: var(--line-strong); }
-.rm-strip.is-empty .rm-cap::after { background: var(--ink-3); }
-
-/* フォーム */
-.rm-form { display: grid; gap: 12px; }
-.rm-namefield { display: grid; gap: 8px; }
-.rm-namefield__ch { color: var(--live); letter-spacing: 0.08em; }
-.rm-name { font-size: 17px; }
-.rm-actions { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
-.rm-go { min-height: 52px; font-size: 15px; }
-.rm-coderow { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
-.rm-coderow[hidden] { display: none; }
-/* コード入力：4つの枠に1文字ずつ見える等幅の欄 */
+.rm-card { display: grid; gap: 14px; }
+.rm-f { display: grid; gap: 6px; }
+.rm-f .field { background: var(--sys-bg); border-color: transparent; }
+.rm-f .field:focus { border-color: var(--sys-blue); }
 .rm-code {
-  --cell: 44px;
-  width: calc(var(--cell) * 4 + 3px); height: 52px; padding: 0 0 0 calc(var(--cell) / 2 - 0.3em);
-  font: 700 26px/1 var(--font-mono); letter-spacing: calc(var(--cell) - 0.6em); text-transform: uppercase;
-  background:
-    linear-gradient(90deg, var(--line-strong) 1px, transparent 1px) 0 0 / var(--cell) 100% repeat-x,
-    var(--bg-2);
-  border: 1px solid var(--line-strong); border-radius: var(--r-s); outline: none; caret-color: var(--live);
+  min-height: 56px; font: 700 28px/1 var(--font-rounded);
+  letter-spacing: 0.4em; text-indent: 0.4em; text-align: center; text-transform: uppercase;
 }
-.rm-code:focus { border-color: var(--ink); }
-.rm-code::placeholder { color: var(--ink-3); }
+.rm-code::placeholder { letter-spacing: 0.4em; }
+.rm-alt { justify-self: center; font-size: var(--fs-sub); min-height: 32px; }
 
-.rm-demo {
-  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px;
-  min-height: 60px; padding: 10px 16px; margin-top: 2px;
-  background: var(--bg-2); border: 1px solid var(--line-strong); border-radius: var(--r-m);
-  text-align: left; cursor: pointer; transition: border-color 200ms, background 200ms, transform 160ms var(--ease-out);
+.rm-tile {
+  flex: none; width: 30px; height: 30px; border-radius: 7px;
+  display: grid; place-items: center; background: var(--sys-blue); color: #fff;
 }
-.rm-demo:hover { border-color: var(--ink); }
-.rm-demo:active { transform: scale(0.985); }
-.rm-demo__k { font-size: 11px; font-weight: 700; letter-spacing: 0.2em; padding: 5px 7px; border: 1px solid var(--ink); border-radius: 4px; }
-.rm-demo__t { display: grid; gap: 2px; font-weight: 700; font-size: 15px; }
-.rm-demo__t small { font-weight: 400; font-size: 12px; color: var(--ink-2); }
-.rm-demo__arrow { font-size: 18px; }
-.rm-link { background: none; border: 0; padding: 8px 0; color: var(--ink-2); font-size: 13px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; justify-self: center; }
-
-.rm-desk__title { font: 500 12px/1.2 var(--font-sans); letter-spacing: 0.04em; color: var(--ink-2); }
-.rm-namefield .label-ja { font: 500 12px/1.2 var(--font-sans); letter-spacing: 0.04em; color: var(--ink-2); }
+.rm-tile svg { width: 18px; height: 18px; }
+.rm .grow { display: grid; gap: 1px; }
+.rm-t { font-size: var(--fs-body); }
+.rm-s { line-height: 1.3; }
+.rm .list-row__chev svg { width: 16px; height: 16px; stroke-width: 2.4; display: block; }
+.rm .section-header { margin-top: 2px; }
