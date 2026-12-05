@@ -9,8 +9,8 @@ const TAB_ICONS = { stage: 'mic-vocal', juhachiban: 'list-music', board: 'users'
 const TAB_META = {
   juhachiban: { order: 1, label: 'おれのうた' },
   board: { order: 2, label: 'みんな' },
-  stage: { order: 3, label: 'ステージ' },
-  records: { order: 4, label: '記録' },
+  stage: { order: 9, label: 'ステージ' }, // 外した（registry から除外）
+  records: { order: 3, label: '記録' },
 };
 
 const $ = (s) => document.querySelector(s);

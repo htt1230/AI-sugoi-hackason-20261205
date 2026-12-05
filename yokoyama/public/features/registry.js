@@ -1,2 +1,3 @@
 // 機能の一覧（読み込み順）。新しい機能は features/<名前>/index.js を作ってここに名前を1つ足す。
-export const FEATURES = ['invite', 'showtime', 'profile', 'room', 'stage', 'juhachiban', 'board', 'records'];
+// 2026-12-05 オーナー判断：ステージ（採点・歌う曲の変更）と結果発表は外した（features/stage・showtime のフォルダは残してある）
+export const FEATURES = ['invite', 'profile', 'room', 'juhachiban', 'board', 'records'];
