@@ -1,0 +1,104 @@
+// 外枠：機能の読み込み、タブ、画面の切り替え、トースト。機能は features/registry.js に名前を足すだけで増える。
+import { api } from './api.js';
+import * as store from './store.js';
+import { FEATURES } from '../features/registry.js';
+import { esc } from './util.js';
+
+const $ = (s) => document.querySelector(s);
+const view = $('#view'), tabsEl = $('#tabs'), topbar = $('#topbar'), toastEl = $('#toast'), bgEl = $('#bg');
+
+let toastTimer;
+export function toast(msg, ms = 2400) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('is-on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('is-on'), ms);
+}
+
+const mods = [];
+let current = null; // { id, inst }
+let currentId = null;
+let lastRoomCode = null;
+const badges = {};
+
+const ctx = {
+  api, store, toast,
+  navigate: (id) => show(id),
+  /** タブに赤い点を出す／消す（例：採点待ち） */
+  badge: (id, on) => { badges[id] = on; renderTabs(); },
+};
+
+function loadCss(id) {
+  const l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = `/features/${id}/style.css`;
+  document.head.append(l);
+}
+
+function tabMods() { return mods.filter((m) => m.tab).sort((a, b) => a.order - b.order); }
+
+function renderTabs() {
+  if (!store.state.room) { tabsEl.innerHTML = ''; return; }
+  tabsEl.innerHTML = tabMods().map((m) => `
+    <button class="tab" data-id="${m.id}" ${m.id === currentId ? 'aria-current="page"' : ''}>
+      <span class="tab__k">${m.key || ''}</span><span>${m.label}</span>
+      ${badges[m.id] ? '<span class="tab__dot"></span>' : ''}
+    </button>`).join('');
+}
+tabsEl.addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) show(b.dataset.id); });
+
+function renderTop() {
+  const { room } = store.state;
+  if (!room) { topbar.innerHTML = ''; return; }
+  topbar.innerHTML = `
+    <span class="topbar__brand">JUHACHI</span>
+    <div class="topbar__room">
+      <div class="label ellipsis">${escapeHtml(room.name)}</div>
+      <button class="topbar__code" title="招待リンクをコピー">${room.code}</button>
+    </div>`;
+  topbar.querySelector('.topbar__code').onclick = async () => {
+    const link = `${location.origin}/?room=${room.code}`;
+    try { await navigator.clipboard.writeText(link); toast('招待リンクをコピーしました'); } catch { toast(link, 5000); }
+  };
+}
+
+function show(id) {
+  const mod = mods.find((m) => m.id === id);
+  if (!mod) return;
+  current?.inst?.unmount?.();
+  view.innerHTML = '';
+  const el = document.createElement('section');
+  el.className = `view view--${id}`;
+  view.append(el);
+  currentId = id;
+  current = { id, inst: mod.mount(el, ctx) || {} };
+  current.inst.update?.(store.state);
+  renderTabs();
+  window.scrollTo({ top: 0 });
+}
+
+function route(state) {
+  if (!state.room) { lastRoomCode = null; if (currentId !== 'room') show('room'); return; }
+  if (state.room.code !== lastRoomCode) { lastRoomCode = state.room.code; show(tabMods()[0].id); return; }
+  current?.inst?.update?.(state);
+}
+
+const escapeHtml = esc;
+
+async function main() {
+  for (const id of FEATURES) {
+    try {
+      const mod = (await import(`../features/${id}/index.js`)).default;
+      mods.push({ id, order: 99, ...mod });
+      if (mod.css) loadCss(id);
+    } catch (e) { console.error(`feature ${id} failed`, e); }
+  }
+  // 背景など「画面ではない常駐の機能」
+  for (const m of mods.filter((m) => m.ambient)) {
+    const inst = m.mount(bgEl, ctx) || {};
+    store.subscribe((s) => inst.update?.(s));
+  }
+  store.subscribe((s) => { renderTop(); renderTabs(); route(s); });
+  await store.boot();
+}
+main();

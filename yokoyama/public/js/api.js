@@ -1,0 +1,34 @@
+// サーバーとの通信（契約）。形は docs/CONTRACT.md。失敗は ApiError を投げる（e.status, e.body.error）。
+export class ApiError extends Error {
+  constructor(status, body) { super(body?.error || `HTTP ${status}`); this.status = status; this.body = body || {}; }
+}
+
+async function req(method, url, body) {
+  const res = await fetch(url, {
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, json);
+  return json;
+}
+
+export const api = {
+  meta: () => req('GET', '/api/meta'),
+  search: (q, artist = '') => req('GET', `/api/mb/search?q=${encodeURIComponent(q)}&artist=${encodeURIComponent(artist)}`),
+  createRoom: (roomName, memberName) => req('POST', '/api/rooms', { roomName, memberName }),
+  joinRoom: (code, memberName) => req('POST', `/api/rooms/${code}/join`, { memberName }),
+  getRoom: (code) => req('GET', `/api/rooms/${code}`),
+  resetDemo: () => req('POST', '/api/demo/reset'),
+  claim: (code, memberId, song) => req('POST', `/api/rooms/${code}/juhachiban`, { memberId, song }),
+  unclaim: (code, memberId, entryId) => req('DELETE', `/api/rooms/${code}/juhachiban/${entryId}?memberId=${memberId}`),
+  enqueue: (code, memberId, song) => req('POST', `/api/rooms/${code}/performances`, { memberId, song }),
+  setState: (code, memberId, perfId, state) => req('POST', `/api/rooms/${code}/performances/${perfId}/state`, { memberId, state }),
+  rate: (code, memberId, perfId, { score, tags = [], comment = '' }) =>
+    req('POST', `/api/rooms/${code}/performances/${perfId}/ratings`, { memberId, score, tags, comment }),
+  events: (code) => new EventSource(`/api/rooms/${code}/events`),
+};
+
+/** Cover Art Archive のジャケット画像（無い曲は読み込み失敗するので onerror で隠す） */
+export const coverUrl = (releaseId, size = 250) => (releaseId ? `https://coverartarchive.org/release/${releaseId}/front-${size}` : null);

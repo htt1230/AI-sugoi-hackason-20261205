@@ -1,0 +1,33 @@
+/* 共有の見た目の値（契約）。変えたいときはメインに依頼する。 */
+:root {
+  /* 地：夜のカラオケ箱の寒色近黒。ベージュ・紫グラデは使わない */
+  --bg: #07090d;
+  --bg-2: #0c0f15;
+  --panel: #10141c;
+  --panel-2: #161b25;
+  --line: rgba(214, 224, 238, 0.14);
+  --line-strong: rgba(214, 224, 238, 0.32);
+
+  /* 文字：骨白。補助文字も opacity .65 以上 */
+  --ink: #e8ecf2;
+  --ink-2: rgba(232, 236, 242, 0.74);
+  --ink-3: rgba(232, 236, 242, 0.62);
+
+  /* 唯一の色：ON AIR（いま歌っている／自分の印／確定）。面積は小さく、意味は1つ */
+  --live: #ff4a2b;
+  --live-soft: rgba(255, 74, 43, 0.16);
+  --live-glow: 0 0 24px rgba(255, 74, 43, 0.45);
+
+  --font-sans: "IBM Plex Sans JP", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --r-s: 6px;
+  --r-m: 12px;
+  --r-l: 18px;
+  --gap: 16px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* expo.out 相当 */
+  --dur: 420ms;
+
+  --tabs-h: 64px;
+  --top-h: 56px;
+}
