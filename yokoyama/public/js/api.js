@@ -24,6 +24,10 @@ export const api = {
   getRoom: (code, since) => req('GET', `/api/rooms/${code}${since ? `?since=${since}` : ''}`),
   resetDemo: () => req('POST', '/api/demo/reset'),
   claim: (code, memberId, song) => req('POST', `/api/rooms/${code}/juhachiban`, { memberId, song }),
+  /** 十八番の「どれくらい歌える？」（1..5） */
+  setLevel: (code, memberId, entryId, level) => req('PATCH', `/api/rooms/${code}/juhachiban/${entryId}`, { memberId, level }),
+  /** 自分の名前を変える */
+  rename: (code, memberId, name) => req('PATCH', `/api/rooms/${code}/members/${memberId}`, { name }),
   unclaim: (code, memberId, entryId) => req('DELETE', `/api/rooms/${code}/juhachiban/${entryId}?memberId=${memberId}`),
   enqueue: (code, memberId, song) => req('POST', `/api/rooms/${code}/performances`, { memberId, song }),
   setState: (code, memberId, perfId, state) => req('POST', `/api/rooms/${code}/performances/${perfId}/state`, { memberId, state }),

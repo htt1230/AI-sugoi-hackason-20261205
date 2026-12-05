@@ -24,7 +24,7 @@ export function resetDemo() {
     return id;
   });
   const song = ([, title, artist, mbid = null, releaseId = null]) => ({ mbid, title, artist, artistMbid: null, releaseId, lengthMs: null, year: null, tags: GENRES[artist] || [] });
-  const juhachiban = SONGS.map((s, i) => ({ id: `dj${i}`, memberId: ids[s[0]], ...song(s), createdAt: now - 3000e3 + i }));
+  const juhachiban = SONGS.map((s, i) => ({ id: `dj${i}`, memberId: ids[s[0]], ...song(s), level: [5, 4, 5, 3, 4, 5, 4, 2, 3][i] ?? 4, createdAt: now - 3000e3 + i }));
   const done = (i, singer, s, scores, mins) => ({
     id: `dp${i}`, memberId: ids[singer], song: song(s), state: 'done',
     createdAt: now - mins * 60e3, startedAt: now - mins * 60e3, endedAt: now - (mins - 4) * 60e3,

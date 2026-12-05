@@ -39,8 +39,10 @@ export async function handle({ method: m, pathname: p, query, body = {} }) {
       let created = false;
       if (parts[3] === 'juhachiban') {
         if (parts.length === 4 && m === 'POST') { r = await rooms.claim(room, body); created = true; }
+        if (parts.length === 5 && m === 'PATCH') r = rooms.setLevel(room, { ...body, entryId: parts[4] });
         if (parts.length === 5 && m === 'DELETE') r = rooms.unclaim(room, { memberId: query.get('memberId') || body.memberId, entryId: parts[4] });
       }
+      if (parts[3] === 'members' && parts[4] && m === 'PATCH') r = rooms.rename(room, { ...body, memberId: parts[4] });
       if (parts[3] === 'performances') {
         if (parts.length === 4 && m === 'POST') { r = rooms.enqueue(room, body); created = true; }
         if (parts[5] === 'state' && m === 'POST') r = rooms.setState(room, { ...body, perfId: parts[4] });

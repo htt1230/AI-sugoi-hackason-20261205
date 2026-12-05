@@ -2,7 +2,9 @@
 import { api } from './api.js';
 import * as store from './store.js';
 import { FEATURES } from '../features/registry.js';
-import { esc } from './util.js';
+import { esc, icon, avatar } from './util.js';
+
+const TAB_ICONS = { stage: 'mic', juhachiban: 'music', board: 'people', records: 'trophy' };
 
 const $ = (s) => document.querySelector(s);
 const view = $('#view'), tabsEl = $('#tabs'), topbar = $('#topbar'), toastEl = $('#toast'), bgEl = $('#bg');
@@ -41,8 +43,8 @@ function renderTabs() {
   if (!store.state.room) { tabsEl.innerHTML = ''; return; }
   tabsEl.innerHTML = tabMods().map((m) => `
     <button class="tab" data-id="${m.id}" ${m.id === currentId ? 'aria-current="page"' : ''}>
-      <span class="tab__cap" aria-hidden="true"></span><span class="tab__k">${m.key || ''}</span><span class="tab__l">${m.label}</span>
-      ${badges[m.id] ? '<span class="tab__dot"></span>' : ''}
+      ${icon(TAB_ICONS[m.id] || 'music')}<span class="tab__l">${m.label}</span>
+      ${badges[m.id] ? '<span class="tab__dot" aria-label="採点待ち"></span>' : ''}
     </button>`).join('');
 }
 tabsEl.addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) show(b.dataset.id); });
@@ -53,19 +55,17 @@ function renderTop() {
   const sing = room.performances.find((p) => p.state === 'singing');
   const singer = sing && room.members[sing.memberId];
   const me = store.state.me;
-  const chOf = (m) => `CH${String(m.channel).padStart(2, '0')}`;
+  const count = Object.keys(room.members).length;
   topbar.innerHTML = `
-    <div class="topbar__left">
-      <span class="topbar__brand">JUHACHI</span>
-      ${singer
-        ? `<span class="onair topbar__status">ON AIR ${chOf(singer)}</span>`
-        : '<span class="topbar__status topbar__status--idle">STANDBY</span>'}
+    <div class="nav__left"><button class="nav__btn topbar__code" aria-label="招待">${icon('personPlus')}<span>招待</span></button></div>
+    <div class="nav__center">
+      <div class="nav__title ellipsis">${escapeHtml(room.name)}</div>
+      <div class="nav__sub ellipsis">${singer ? `<span class="onair">${escapeHtml(singer.name)}さんが歌唱中</span>` : `${count}人 · コード ${room.code}`}</div>
     </div>
-    ${me ? `<span class="topbar__me"><span class="ch ch--me">${chOf(me)}</span><span class="ellipsis">${escapeHtml(me.name)}</span></span>` : ''}
-    <div class="topbar__room">
-      <div class="topbar__name ellipsis">${escapeHtml(room.name)}</div>
-      <button class="topbar__code" title="招待リンクをコピー"><span class="num">${room.code}</span><span class="topbar__invite">招待</span></button>
-    </div>`;
+    <div class="nav__right">${me ? `<button class="nav__btn nav__me" aria-label="プロフィール">${avatar(me, 'sm')}</button>` : ''}</div>`;
+  topbar.querySelector('.nav__me')?.addEventListener('click', () => {
+    if (store.hasListener('profile:open')) store.emit('profile:open', {});
+  });
   topbar.querySelector('.topbar__code').onclick = async () => {
     const link = `${location.origin}/?room=${room.code}`;
     // 招待シート（features/invite）があればそれを開く。無ければリンクをコピー

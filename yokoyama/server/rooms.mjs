@@ -15,6 +15,7 @@ function songFrom(input) {
     mbid: s.mbid || null, title: String(s.title).slice(0, 120), artist: String(s.artist).slice(0, 120),
     artistMbid: s.artistMbid || null, releaseId: s.releaseId || null, releaseTitle: s.releaseTitle ? String(s.releaseTitle).slice(0, 120) : null, lengthMs: s.lengthMs || null,
     year: s.year || null, tags: Array.isArray(s.tags) ? s.tags.slice(0, 3) : [],
+    level: [1, 2, 3, 4, 5].includes(Number(s.level)) ? Number(s.level) : 4, // どれくらい歌える？（ebina から取り込み）
   };
 }
 
@@ -135,4 +136,24 @@ export function rate(room, { memberId, perfId, score, tags, comment }) {
   };
   commit(room);
   return { performance: p };
+}
+
+/** 名前の変更（ebina のプロフィール編集から取り込み） */
+export function rename(room, { memberId, name }) {
+  const m = memberOf(room, memberId);
+  if (!m) return err(403, 'not_member');
+  name = String(name || '').trim().slice(0, 16);
+  if (!name) return err(400, 'bad_name');
+  if (Object.values(room.members).some((x) => x.id !== memberId && x.name === name)) return err(409, 'name_taken');
+  m.name = name;
+  return { member: m };
+}
+
+/** 十八番の「どれくらい歌える？」を変える */
+export function setLevel(room, { memberId, entryId, level }) {
+  const j = room.juhachiban.find((x) => x.id === entryId && x.memberId === memberId);
+  if (!j) return err(404, 'not_found');
+  if (![1, 2, 3, 4, 5].includes(Number(level))) return err(400, 'bad_level');
+  j.level = Number(level);
+  return { entry: j };
 }
