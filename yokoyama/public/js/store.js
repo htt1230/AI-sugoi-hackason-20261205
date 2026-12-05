@@ -4,7 +4,6 @@ import { api } from './api.js';
 const KEY = 'juhachi.session';
 const subs = new Set();
 const bus = new Map();
-let es = null;
 
 export const state = { room: null, me: null, meta: { ratingTags: [], maxJuhachiban: 5 } };
 
@@ -28,25 +27,45 @@ export function enterRoom(room, me) {
 }
 
 export function leaveRoom() {
-  es?.close(); es = null;
+  clearTimeout(pollTimer); pollCode = null;
   state.room = null; state.me = null;
   try { localStorage.removeItem(KEY); } catch {}
   history.replaceState(null, '', location.pathname);
   notify();
 }
 
-function connect(code) {
-  es?.close();
-  es = api.events(code);
-  es.addEventListener('room', (ev) => {
-    const room = JSON.parse(ev.data);
-    const prev = state.room;
-    state.room = room;
-    if (state.me && room.members[state.me.id]) state.me = room.members[state.me.id];
-    diffPulse(prev, room);
-    notify();
-  });
+/** 新しい room を反映（ポーリングでも、自分の操作の返事でも） */
+function applyRoom(room) {
+  if (!room || (state.room && room.code !== state.room.code)) return;
+  if (state.room && room.updatedAt && state.room.updatedAt > room.updatedAt) return; // 古い返事は捨てる
+  const prev = state.room;
+  state.room = room;
+  if (state.me && room.members[state.me.id]) state.me = room.members[state.me.id];
+  diffPulse(prev, room);
+  notify();
 }
+api.onRoom = applyRoom;
+
+// Vercel でも動くように SSE ではなく 1.5秒ごとのポーリング（変わっていなければ中身は来ない）。画面が隠れている間は止める
+const POLL_MS = 1500;
+let pollTimer = null;
+let pollCode = null;
+function connect(code) {
+  pollCode = code;
+  clearTimeout(pollTimer);
+  const tick = async () => {
+    if (pollCode !== code) return;
+    if (!document.hidden) {
+      try {
+        const r = await api.getRoom(code, state.room?.updatedAt);
+        if (r.room) applyRoom(r.room);
+      } catch {}
+    }
+    if (pollCode === code) pollTimer = setTimeout(tick, POLL_MS);
+  };
+  pollTimer = setTimeout(tick, POLL_MS);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && pollCode) connect(pollCode); });
 
 // 他の人の操作も背景に響かせるため、更新の差分から出来事を拾う
 function diffPulse(prev, next) {
@@ -56,6 +75,9 @@ function diffPulse(prev, next) {
   const sing = (r) => r.performances.find((p) => p.state === 'singing')?.id;
   if (sing(next) && sing(next) !== sing(prev)) emit('pulse', { kind: 'start', strength: 1.4 });
   if (next.juhachiban.length > prev.juhachiban.length) emit('pulse', { kind: 'claimed', strength: 0.8 });
+  const cheers = (r) => r.performances.reduce((n, p) => n + Object.values(p.cheers || {}).reduce((a, b) => a + b, 0), 0);
+  const dc = cheers(next) - cheers(prev);
+  if (dc > 0) emit('pulse', { kind: 'cheer', strength: Math.min(1.5, 0.4 + dc * 0.15) });
 }
 
 export async function boot() {

@@ -1,5 +1,7 @@
 // 部屋のルール（十八番の被り判定・歌う順番・採点）。HTTP は知らない。失敗は {error, status, ...} を返す。
-import { createRoom, getRoom, commit, id } from './store.mjs';
+import { loadRoom, newRoomCode, id } from './store.mjs';
+const commit = () => {}; // 保存は呼び出し側（server/api.mjs）がまとめて行う
+import { artistGenres } from './musicbrainz.mjs';
 
 export const MAX_JUHACHIBAN = 5;
 const norm = (s) => String(s || '').toLowerCase().normalize('NFKC').replace(/[\s・\-_'"’“”()（）!！?？.,、。~〜]/g, '');
@@ -11,7 +13,7 @@ function songFrom(input) {
   if (!s.title || !s.artist) return null;
   return {
     mbid: s.mbid || null, title: String(s.title).slice(0, 120), artist: String(s.artist).slice(0, 120),
-    artistMbid: s.artistMbid || null, releaseId: s.releaseId || null, lengthMs: s.lengthMs || null,
+    artistMbid: s.artistMbid || null, releaseId: s.releaseId || null, releaseTitle: s.releaseTitle ? String(s.releaseTitle).slice(0, 120) : null, lengthMs: s.lengthMs || null,
     year: s.year || null, tags: Array.isArray(s.tags) ? s.tags.slice(0, 3) : [],
   };
 }
@@ -28,15 +30,15 @@ export function addMember(room, name) {
   return m;
 }
 
-export function create({ roomName, memberName }) {
-  const room = createRoom(String(roomName || '').slice(0, 24));
+export async function create({ roomName, memberName }) {
+  const room = { code: await newRoomCode(), name: String(roomName || '').slice(0, 24) || 'カラオケ', createdAt: Date.now(), members: {}, juhachiban: [], performances: [] };
   const me = addMember(room, memberName);
   commit(room);
   return { room, me };
 }
 
-export function join(code, { memberName }) {
-  const room = getRoom(code);
+export async function join(code, { memberName }) {
+  const room = await loadRoom(code);
   if (!room) return err(404, 'room_not_found');
   const me = addMember(room, memberName);
   commit(room);
@@ -45,7 +47,7 @@ export function join(code, { memberName }) {
 
 function memberOf(room, memberId) { return room.members[memberId] || null; }
 
-export function claim(room, { memberId, song }) {
+export async function claim(room, { memberId, song }) {
   const me = memberOf(room, memberId);
   if (!me) return err(403, 'not_member');
   const s = songFrom(song);
@@ -60,7 +62,23 @@ export function claim(room, { memberId, song }) {
   const entry = { id: id(), memberId, ...s, createdAt: Date.now() };
   room.juhachiban.push(entry);
   commit(room);
+  // 歌手のジャンルを足す（最大1.5秒だけ待つ。間に合わなければ無しで進む）
+  if (s.artistMbid && !s.tags.length) {
+    const g = await Promise.race([artistGenres(s.artistMbid), new Promise((r) => setTimeout(() => r([]), 1500))]);
+    if (g.length) entry.tags = g;
+  }
   return { entry };
+}
+
+/** 歌っている曲に拍手（何回でも）。cheers = { [memberId]: 回数 } */
+export function cheer(room, { memberId, perfId, n = 1 }) {
+  if (!memberOf(room, memberId)) return err(403, 'not_member');
+  const p = room.performances.find((x) => x.id === perfId);
+  if (!p || p.state !== 'singing') return err(409, 'not_singing');
+  p.cheers = p.cheers || {};
+  p.cheers[memberId] = (p.cheers[memberId] || 0) + Math.max(1, Math.min(20, Number(n) || 1));
+  commit(room);
+  return { cheers: p.cheers };
 }
 
 export function unclaim(room, { memberId, entryId }) {

@@ -10,6 +10,8 @@ async function req(method, url, body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const json = await res.json().catch(() => ({}));
+  // 部屋を変える API は最新の room を返すので、すぐ画面に反映する（store.js が onRoom を差し込む）
+  if (method !== 'GET' && json.room && api.onRoom) api.onRoom(json.room);
   if (!res.ok) throw new ApiError(res.status, json);
   return json;
 }
@@ -19,7 +21,7 @@ export const api = {
   search: (q, artist = '') => req('GET', `/api/mb/search?q=${encodeURIComponent(q)}&artist=${encodeURIComponent(artist)}`),
   createRoom: (roomName, memberName) => req('POST', '/api/rooms', { roomName, memberName }),
   joinRoom: (code, memberName) => req('POST', `/api/rooms/${code}/join`, { memberName }),
-  getRoom: (code) => req('GET', `/api/rooms/${code}`),
+  getRoom: (code, since) => req('GET', `/api/rooms/${code}${since ? `?since=${since}` : ''}`),
   resetDemo: () => req('POST', '/api/demo/reset'),
   claim: (code, memberId, song) => req('POST', `/api/rooms/${code}/juhachiban`, { memberId, song }),
   unclaim: (code, memberId, entryId) => req('DELETE', `/api/rooms/${code}/juhachiban/${entryId}?memberId=${memberId}`),
@@ -27,7 +29,9 @@ export const api = {
   setState: (code, memberId, perfId, state) => req('POST', `/api/rooms/${code}/performances/${perfId}/state`, { memberId, state }),
   rate: (code, memberId, perfId, { score, tags = [], comment = '' }) =>
     req('POST', `/api/rooms/${code}/performances/${perfId}/ratings`, { memberId, score, tags, comment }),
-  events: (code) => new EventSource(`/api/rooms/${code}/events`),
+  /** 歌っている曲に拍手（n 回分まとめて送れる） */
+  cheer: (code, memberId, perfId, n = 1) => req('POST', `/api/rooms/${code}/performances/${perfId}/cheer`, { memberId, n }),
+  onRoom: null,
 };
 
 /** Cover Art Archive のジャケット画像（無い曲は読み込み失敗するので onerror で隠す） */

@@ -15,18 +15,20 @@ img { max-width: 100%; display: block; }
 /* 小さな技術ラベル：等幅・大文字・字間広め */
 .label {
   font: 500 11px/1.2 var(--font-mono);
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-2);
 }
+/* 日本語の小見出し（.label は等幅＋字間広めなので、和文に使うと字がばらける。和文はこちら） */
+.label-ja { font: 500 12px/1.3 var(--font-sans); letter-spacing: 0.04em; color: var(--ink-2); }
 .mono { font-family: var(--font-mono); }
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
 .panel {
-  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  /* ガラス風（ぼかし）はやめ、背景のグリフ場がわずかに透ける程度の不透明な面にする */
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
   border: 1px solid var(--line);
   border-radius: var(--r-m);
-  backdrop-filter: blur(6px);
 }
 
 .btn {
@@ -41,7 +43,10 @@ img { max-width: 100%; display: block; }
 }
 .btn:active { transform: scale(0.97); }
 .btn:disabled { opacity: 0.45; cursor: default; }
+.btn:hover:not(:disabled) { border-color: var(--ink-2); }
+.btn:focus-visible, .chip:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 .btn--live { background: var(--live); border-color: var(--live); color: #120604; font-weight: 700; box-shadow: var(--live-glow); }
+.btn--live:hover:not(:disabled) { border-color: var(--live); filter: brightness(1.06); }
 .btn--ghost { background: transparent; }
 .btn--sm { min-height: 34px; padding: 0 12px; font-size: 13px; }
 
@@ -88,6 +93,25 @@ img { max-width: 100%; display: block; }
   animation: onair-blink 1.2s steps(2, jump-none) infinite;
 }
 @keyframes onair-blink { 50% { opacity: 0.35; } }
+
+/* マスキングテープのラベル（十八番・名前を貼る）。横長が基本、縦書きは .tape--v */
+.tape {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 26px; padding: 3px 12px;
+  background: var(--tape); color: var(--tape-ink);
+  clip-path: var(--tape-clip-h);
+  font: 700 13px/1.25 var(--font-sans); letter-spacing: 0.02em;
+  rotate: var(--tilt, -0.6deg);
+}
+.tape--v { writing-mode: vertical-rl; padding: 12px 3px; clip-path: var(--tape-clip-v); }
+/* 混線（被り）：色を足さず、斜線で塞ぐ */
+.tape--x, .is-crossed {
+  background-image: repeating-linear-gradient(-45deg, transparent 0 5px, rgba(12, 16, 22, 0.55) 5px 6px);
+  text-decoration: line-through; text-decoration-thickness: 1.5px;
+}
+
+/* ヘアラインの区切り線（技術図解の 1px） */
+.hair { height: 1px; border: 0; background: var(--line); margin: 0; }
 
 .empty { padding: 32px 16px; text-align: center; color: var(--ink-2); }
 .stack { display: grid; gap: var(--gap); }

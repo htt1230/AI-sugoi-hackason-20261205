@@ -1,7 +1,8 @@
 // 発表用の見本の部屋 DEMO を作り直す（POST /api/demo/reset）。曲は手入力（mbid なし）でも動く。
-import { putRoom, commit } from './store.mjs';
+// 保存は呼び出し側（server/api.mjs）が行う
 
 const MEMBERS = ['はると', 'みお', 'そうた', 'りん'];
+const GENRES = { 'あいみょん': ['j-pop', 'folk'], '高橋洋子': ['anime', 'j-pop'], 'YOASOBI': ['j-pop', 'electropop'], 'Official髭男dism': ['j-pop', 'pop rock'], 'LiSA': ['anime', 'j-rock'], "B'z": ['j-rock', 'hard rock'], 'King Gnu': ['j-pop', 'pop rock'], 'BUMP OF CHICKEN': ['j-rock', 'alternative rock'] };
 const SONGS = [
   [0, 'マリーゴールド', 'あいみょん', 'f74d119b-6fb6-47aa-a1ee-34392fa047d3', '056b5510-8a14-4e35-b688-ceec5f3b2539'],
   [0, '残酷な天使のテーゼ', '高橋洋子'],
@@ -11,6 +12,7 @@ const SONGS = [
   [2, 'ultra soul', "B'z"],
   [3, '白日', 'King Gnu'],
   [3, '天体観測', 'BUMP OF CHICKEN'],
+  [2, '群青', 'YOASOBI'],
 ];
 
 export function resetDemo() {
@@ -21,7 +23,7 @@ export function resetDemo() {
     members[id] = { id, name, channel: i + 1, joinedAt: now - 3600e3 };
     return id;
   });
-  const song = ([, title, artist, mbid = null, releaseId = null]) => ({ mbid, title, artist, artistMbid: null, releaseId, lengthMs: null, year: null, tags: [] });
+  const song = ([, title, artist, mbid = null, releaseId = null]) => ({ mbid, title, artist, artistMbid: null, releaseId, lengthMs: null, year: null, tags: GENRES[artist] || [] });
   const juhachiban = SONGS.map((s, i) => ({ id: `dj${i}`, memberId: ids[s[0]], ...song(s), createdAt: now - 3000e3 + i }));
   const done = (i, singer, s, scores, mins) => ({
     id: `dp${i}`, memberId: ids[singer], song: song(s), state: 'done',
@@ -36,7 +38,7 @@ export function resetDemo() {
     { id: 'dp5', memberId: ids[1], song: song(SONGS[3]), state: 'queued', createdAt: now - 4e3, startedAt: null, endedAt: null, ratings: {} },
   ];
   const room = { code: 'DEMO', name: '金曜の二次会', createdAt: now - 3600e3, members, juhachiban, performances };
-  putRoom(room);
-  commit(room);
+
+
   return room;
 }

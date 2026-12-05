@@ -1,1 +1,53 @@
-/* records */
+/* records：記録。赤は「今夜の MVP（確定）」と自分の札だけ */
+.rc { display: grid; gap: 18px; }
+
+.rc-mvp { padding: 14px 16px 10px; position: relative; overflow: hidden; }
+.rc-mvp::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--live); box-shadow: var(--live-glow); }
+.rc-mvp__top { display: flex; justify-content: space-between; align-items: center; }
+.rc-mvp__body { display: flex; align-items: flex-end; gap: 12px; margin-top: 10px; }
+.rc-mvp__who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rc-mvp__name { font-size: 30px; font-weight: 700; line-height: 1.15; }
+.rc-mvp__best { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
+.rc-mvp__best b { color: var(--ink); font-weight: 500; }
+.rc-mvp__avg { display: grid; justify-items: end; }
+.rc-mvp__n { font-size: 56px; line-height: 0.95; font-weight: 700; letter-spacing: -0.04em; color: var(--live); text-shadow: var(--live-glow); }
+.rc-scale { display: block; width: 100%; margin-top: 10px; overflow: visible; }
+.rc-scale line { stroke: var(--ink-3); stroke-width: 1; }
+.rc-scale .rc-scale__base { stroke: var(--line-strong); }
+.rc-scale text { font: 500 8px var(--font-mono); fill: var(--ink-2); }
+.rc-scale__ptr path { fill: var(--live); }
+.rc-scale__ptr line { stroke: var(--live); }
+
+.rc-head { display: flex; justify-content: space-between; align-items: center; padding: 0 2px 6px; border-bottom: 1px solid var(--line-strong); }
+.rc-rank, .rc-hist { list-style: none; margin: 0; padding: 0; }
+
+.rc-rrow { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.rc-pos { width: 18px; flex: none; font-size: 15px; font-weight: 700; }
+.rc-rrow.is-top .rc-pos { color: var(--live); }
+.rc-rrow.is-none { opacity: 0.7; }
+.rc-rname { display: flex; justify-content: space-between; gap: 10px; font-weight: 500; }
+.rc-ravg { font-weight: 700; }
+.rc-track { position: relative; height: 7px; margin: 6px 0 5px; border-bottom: 1px solid var(--line-strong); }
+.rc-fill { position: absolute; left: 0; bottom: -1px; height: 3px; width: var(--w); background: var(--ink); transform-origin: left; }
+.rc-rrow.is-top .rc-fill { background: var(--live); box-shadow: var(--live-glow); }
+.rc-tick { position: absolute; left: 80%; bottom: -1px; height: 7px; border-left: 1px dashed var(--ink-3); }
+.rc-rsub { font-size: 12px; color: var(--ink-2); }
+
+.rc-hrow { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.rc-ht { font-weight: 700; font-size: 16px; }
+.rc-ha { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+.rc-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.rc-tag { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 11px; }
+.rc-when { font: 500 11px var(--font-mono); color: var(--ink-3); }
+.rc-dist { flex: none; height: 54px; overflow: visible; }
+.rc-dist .rc-bar { fill: var(--ink-2); }
+.rc-dist .rc-dist__base { stroke: var(--line-strong); }
+.rc-dist .rc-dist__ref { stroke: var(--ink-3); stroke-dasharray: 2 3; }
+.rc-dist text { font: 500 8px var(--font-mono); fill: var(--ink-2); }
+.rc-havg { display: grid; justify-items: end; flex: none; min-width: 52px; }
+.rc-havg .num:first-child { font-size: 24px; font-weight: 700; line-height: 1; }
+.rc-cnt { font-size: 11px; color: var(--ink-3); margin-top: 4px; }
+
+.rc-empty { padding: 28px 18px; text-align: center; display: grid; gap: 8px; justify-items: center; }
+.rc-empty__t { margin: 0; font-size: 18px; font-weight: 700; }
+.rc-empty__s { margin: 0 0 8px; color: var(--ink-2); font-size: 14px; }

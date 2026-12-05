@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="曲名と歌手名で検索し、自分のおはこを登録できます。">
+  <title>おはこ帖</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame brand"><span class="brand-mark" aria-hidden="true">♪</span>おはこ帖</div>
+  </header>
+  <main class="frame">
+    <div class="intro">
+      <h1>おはこを<br>見つけて、残そう。</h1>
+      <p>曲名や歌手名で検索して、カラオケで歌いたい曲を集めよう。</p>
+      <div class="record" aria-hidden="true"><i></i></div>
+    </div>
+    <div class="columns">
+      <section class="card" aria-labelledby="search-heading">
+        <h2 id="search-heading">曲を探す</h2>
+        <form id="search" role="search" autocomplete="off">
+          <label for="query" class="visually-hidden">曲名または歌手名</label>
+          <div class="search-row">
+            <input id="query" name="query" type="search" placeholder="例：traveling" required maxlength="100">
+            <button class="primary" type="submit">検索</button>
+          </div>
+          <details class="filter">
+            <summary>歌手名で絞り込む</summary>
+            <label for="artist" class="visually-hidden">絞り込みたい歌手名</label>
+            <input id="artist" name="artist" type="search" placeholder="例：宇多田ヒカル" maxlength="100">
+          </details>
+        </form>
+        <p id="search-status" class="muted" role="status"></p>
+        <ul id="results" class="songs"></ul>
+        <button id="more" class="secondary more" type="button" hidden>候補をもっと表示</button>
+        <details id="manual" class="manual">
+          <summary>曲を手入力で追加</summary>
+          <form id="manual-form" autocomplete="off">
+            <label for="manual-title">曲名</label>
+            <input id="manual-title" name="title" required maxlength="160">
+            <label for="manual-artist">歌手名</label>
+            <input id="manual-artist" name="artist" required maxlength="160">
+            <button class="primary" type="submit">おはこに追加</button>
+          </form>
+        </details>
+      </section>
+      <section class="card saved" aria-labelledby="saved-heading">
+        <div class="card-header">
+          <h2 id="saved-heading">マイおはこ</h2>
+          <span id="count" class="count">0 曲</span>
+        </div>
+        <p id="empty" class="muted empty">登録した曲がここに並びます。</p>
+        <ul id="saved" class="songs"></ul>
+        <p class="storage-note">おはこはこのブラウザに保存されます。</p>
+      </section>
+    </div>
+    <p id="feedback" class="feedback" role="status" aria-atomic="true"></p>
+  </main>
+  <footer class="frame">楽曲データ <a href="https://musicbrainz.org/" target="_blank" rel="noopener noreferrer">MusicBrainz</a></footer>
+</body>
+</html>

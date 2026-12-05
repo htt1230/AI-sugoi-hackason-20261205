@@ -1,52 +1,58 @@
-// 部屋の状態を持つ。メモリが正本、変更のたびに data/db.json へ書き出す（モックなので最低限）。
+// 部屋の保存先。Vercel では Upstash Redis（REST、依存なし）、手元ではメモリ＋data/db.json。
+// 使い方：room = await loadRoom(code) → 変更 → await saveRoom(room)
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-const DB_PATH = path.resolve(import.meta.dirname, '../data/db.json');
-const listeners = new Map(); // code -> Set<fn>
-
-let db = { rooms: {} };
-try { db = JSON.parse(fs.readFileSync(DB_PATH, 'utf8')); } catch { /* 初回 */ }
-
-let saveTimer = null;
-function save() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-    fs.writeFileSync(DB_PATH, JSON.stringify(db));
-  }, 200);
-}
+const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const TTL = 60 * 60 * 24 * 14; // 部屋は2週間で消える
+export const backend = REDIS_URL ? 'redis' : 'file';
 
 export const id = () => crypto.randomUUID().slice(0, 8);
 
-export function getRoom(code) {
-  return db.rooms[String(code || '').toUpperCase()] || null;
+// ---- Redis（REST） ----
+async function redis(cmd) {
+  const res = await fetch(REDIS_URL, { method: 'POST', headers: { Authorization: `Bearer ${REDIS_TOKEN}` }, body: JSON.stringify(cmd) });
+  const j = await res.json();
+  if (j.error) throw new Error('redis: ' + j.error);
+  return j.result;
 }
 
-export function createRoom(name) {
-  let code;
-  do { code = Math.random().toString(36).slice(2, 6).toUpperCase(); } while (db.rooms[code]);
-  const room = { code, name: name || 'カラオケ', createdAt: Date.now(), members: {}, juhachiban: [], performances: [] };
-  db.rooms[code] = room;
-  save();
+// ---- ファイル（手元。Vercel で Redis が無いときは /tmp のメモリ相当） ----
+const DB_PATH = process.env.VERCEL ? '/tmp/juhachi-db.json' : path.resolve(import.meta.dirname, '../data/db.json');
+let db = null;
+function fileDb() {
+  if (!db) { try { db = JSON.parse(fs.readFileSync(DB_PATH, 'utf8')); } catch { db = { rooms: {} }; } }
+  return db;
+}
+let saveTimer = null;
+function flushFile() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { fs.mkdirSync(path.dirname(DB_PATH), { recursive: true }); fs.writeFileSync(DB_PATH, JSON.stringify(db)); } catch {}
+  }, 200);
+}
+
+export async function loadRoom(code) {
+  code = String(code || '').toUpperCase();
+  if (!code) return null;
+  if (backend === 'redis') { const s = await redis(['GET', `room:${code}`]); return s ? JSON.parse(s) : null; }
+  const r = fileDb().rooms[code];
+  return r ? structuredClone(r) : null;
+}
+
+export async function saveRoom(room) {
+  room.updatedAt = Date.now();
+  if (backend === 'redis') { await redis(['SET', `room:${room.code}`, JSON.stringify(room), 'EX', TTL]); return room; }
+  fileDb().rooms[room.code] = structuredClone(room);
+  flushFile();
   return room;
 }
 
-export function putRoom(room) {
-  db.rooms[room.code] = room;
-  save();
-}
-
-/** 変更を保存して購読者に配る */
-export function commit(room) {
-  room.updatedAt = Date.now();
-  save();
-  for (const fn of listeners.get(room.code) || []) fn(room);
-}
-
-export function subscribe(code, fn) {
-  if (!listeners.has(code)) listeners.set(code, new Set());
-  listeners.get(code).add(fn);
-  return () => listeners.get(code).delete(fn);
+export async function newRoomCode() {
+  for (;;) {
+    const code = Math.random().toString(36).slice(2, 6).toUpperCase();
+    if (/^[A-Z0-9]{4}$/.test(code) && code !== 'DEMO' && !(await loadRoom(code))) return code;
+  }
 }

@@ -1,1 +1,2 @@
-/* bg */
+/* bg：背景のグリフ場。明度は field.js 側の alpha で抑えている（前面の文字を邪魔しない層） */
+.bg-field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
