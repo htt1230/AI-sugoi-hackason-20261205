@@ -19,7 +19,9 @@
   --sys-blue: #007aff;        /* 文字のボタン・リンク・選択中 */
   --sys-red: #ff3b30;         /* 歌唱中（録音の赤）・削除 */
   --sys-orange: #ff9500;      /* 高得点・「いつも聴く」 */
-  --sys-material: rgba(249, 249, 249, 0.82); /* すりガラスの上の帯・下のタブ */
+  --sys-material: rgba(249, 249, 249, 0.82); /* すりガラスの上の帯 */
+  --sys-glass: rgba(255, 255, 255, 0.72);     /* 浮いたタブバー（Liquid Glass 風） */
+  --sys-glass-edge: rgba(255, 255, 255, 0.7);
   --sys-toast: rgba(30, 30, 32, 0.88);
   --sys-shadow-thumb: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04); /* セグメントのつまみ */
   --sys-shadow-sheet: 0 -6px 30px rgba(0, 0, 0, 0.1);
@@ -89,6 +91,8 @@
     --sys-red: #ff453a;
     --sys-orange: #ff9f0a;
     --sys-material: rgba(22, 22, 24, 0.8);
+    --sys-glass: rgba(44, 44, 46, 0.72);
+    --sys-glass-edge: rgba(255, 255, 255, 0.12);
     --sys-toast: rgba(58, 58, 60, 0.92);
     --sys-shadow-thumb: 0 3px 8px rgba(0, 0, 0, 0.4);
     --sys-shadow-sheet: 0 -6px 30px rgba(0, 0, 0, 0.5);

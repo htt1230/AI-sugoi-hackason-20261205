@@ -192,3 +192,13 @@ button.list-row:active { background: var(--sys-fill-2); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* iOS の設定画面のような色つきの角丸の四角＋白いアイコン（util.js の iconTile が作る）。リッチさはここで出す */
+.icon-tile {
+  display: inline-grid; place-items: center; flex: none;
+  width: 30px; height: 30px; border-radius: 7px;
+  background: var(--tile, var(--sys-blue)); color: #fff;
+}
+.icon-tile--sm { width: 24px; height: 24px; border-radius: 6px; }
+.icon-tile--lg { width: 52px; height: 52px; border-radius: 12px; }
+.icon-tile svg { stroke-width: 2; }

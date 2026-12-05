@@ -4,7 +4,7 @@ import * as store from './store.js';
 import { FEATURES } from '../features/registry.js';
 import { esc, icon, avatar } from './util.js';
 
-const TAB_ICONS = { stage: 'mic', juhachiban: 'music', board: 'people', records: 'trophy' };
+const TAB_ICONS = { stage: 'mic-vocal', juhachiban: 'list-music', board: 'users', records: 'trophy' };
 
 const $ = (s) => document.querySelector(s);
 const view = $('#view'), tabsEl = $('#tabs'), topbar = $('#topbar'), toastEl = $('#toast'), bgEl = $('#bg');

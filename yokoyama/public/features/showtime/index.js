@@ -92,7 +92,7 @@ export default {
       if (g) {
         g.fromTo(dim, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.24, ease: 'power2.out' });
         g.fromTo(card, { autoAlpha: 0, scale: 0.94 }, { autoAlpha: 1, scale: 1, duration: 0.32, ease: 'power3.out' });
-        g.from(card.querySelectorAll('.sh-stats, .sh-tags, .sh-rank'), { autoAlpha: 0, y: 6, duration: 0.28, ease: 'power2.out', stagger: 0.06, delay: 1.0 });
+        g.from(card.querySelectorAll('.sh-stats, .sh-tags, .sh-rank'), { autoAlpha: 0, y: 6, duration: 0.28, ease: 'power2.out', stagger: 0.06, delay: 0.8 });
         if (num) {
           const o = { v: 0 };
           g.to(o, { v: to, duration: 1.1, delay: 0.2, ease: 'power2.out', onUpdate: () => { num.textContent = o.v.toFixed(1); },
@@ -111,7 +111,9 @@ export default {
       const states = new Map(room.performances.map((p) => [p.id, p.state]));
       if (prev && prev.code === room.code) {
         for (const p of room.performances) {
-          if (p.state === 'done' && prev.states.get(p.id) === 'singing' && !shown.has(p.id)) show(room, p);
+          // ふつうは singing → done。1.5秒のポーリングの間に始まって終わった曲は queued → done に見えるので、それも拾う
+          const was = prev.states.get(p.id);
+          if (p.state === 'done' && (was === 'singing' || was === 'queued') && !shown.has(p.id)) show(room, p);
         }
       } else {
         for (const p of room.performances) if (p.state === 'done') shown.add(p.id);   // 入室時点の done は出さない
