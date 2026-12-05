@@ -75,7 +75,7 @@ export default {
           ${avatar(m)}
           <div class="grow"><div class="bd-name ellipsis">${esc(m.name)}${m.id === me.id ? ' <span class="badge badge--gray">あなた</span>' : ''}</div>
             <div class="bd-sub">推し曲 ${n}曲 · オレウタ ${crowns}曲</div></div>
-          ${on ? '<span class="onair">歌唱中</span>' : ''}<span class="list-row__chev" aria-hidden="true">${icon('chevron-right', '', 20)}</span>
+          <span class="list-row__chev" aria-hidden="true">${icon('chevron-right', '', 20)}</span>
         </button>`;
       }).join('') || `<div class="empty bd-none">${icon('search', '', 24)}<p>そのジャンルの推し曲を持つ人はいません</p></div>`);
 

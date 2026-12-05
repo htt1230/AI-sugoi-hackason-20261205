@@ -3,7 +3,7 @@
 .pf-head { display: grid; justify-items: center; gap: 2px; padding: 4px 0 16px; }
 .pf-head .avatar { width: 88px; height: 88px; font-size: 38px; margin-bottom: 8px; }
 .pf-name { font: 700 var(--fs-title)/1.25 var(--font-rounded); max-width: 100%; overflow-wrap: anywhere; text-align: center; }
-.pf-stats { display: grid; grid-template-columns: repeat(3, 1fr); padding: 12px 0; margin-bottom: 16px; }
+.pf-stats { display: grid; grid-template-columns: repeat(2, 1fr); padding: 12px 0; margin-bottom: 16px; }
 .pf-stat { display: grid; justify-items: center; gap: 2px; }
 .pf-stat + .pf-stat { border-left: 0.5px solid var(--sys-separator); }
 .pf-stat__n { font: 700 24px/1.1 var(--font-rounded); }

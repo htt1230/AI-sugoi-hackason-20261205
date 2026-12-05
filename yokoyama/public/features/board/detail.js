@@ -25,7 +25,7 @@ export function createDetail(ctx) {
     return `<div class="bd-hero">
         ${avatar(m, 'lg')}
         <div class="bd-hero__name">${esc(m.name)}${isMe ? ' <span class="badge badge--gray">あなた</span>' : ''}</div>
-        <div class="bd-sub">${onair ? '<span class="onair">歌唱中</span>' : `推し曲 ${entries.length}曲 · オレウタ ${entries.filter((e) => sel.isOreuta(room, e)).length}曲`}</div>
+        <div class="bd-sub">推し曲 ${entries.length}曲 · オレウタ ${entries.filter((e) => sel.isOreuta(room, e)).length}曲</div>
       </div>
       <span class="section-header sec">${icon('star', '', 16)}${esc(m.name)}さんの推し曲</span>
       ${entries.length ? `<div class="list">${rows}</div>` : '<div class="card empty">まだ推し曲がありません</div>'}`;

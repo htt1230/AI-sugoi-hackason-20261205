@@ -10,7 +10,7 @@ const TAB_META = {
   juhachiban: { order: 1, label: 'おれのうた' },
   board: { order: 2, label: 'みんな' },
   stage: { order: 9, label: 'ステージ' }, // 外した（registry から除外）
-  records: { order: 3, label: '記録' },
+  records: { order: 9, label: '記録' }, // 外した（registry から除外）
 };
 
 const $ = (s) => document.querySelector(s);
@@ -67,7 +67,7 @@ function renderTop() {
     <div class="nav__left"><button class="nav__btn topbar__code" aria-label="招待">${icon('personPlus')}<span>招待</span></button></div>
     <div class="nav__center">
       <div class="nav__title ellipsis">${escapeHtml(room.name)}</div>
-      <div class="nav__sub ellipsis">${singer ? `<span class="onair">${escapeHtml(singer.name)}さんが歌唱中</span>` : `${count}人 · コード ${room.code}`}</div>
+      <div class="nav__sub ellipsis">${count}人 · コード ${room.code}</div>
     </div>
     <div class="nav__right">${me ? `<button class="nav__btn nav__me" aria-label="プロフィール">${avatar(me, 'sm')}</button>` : ''}</div>`;
   topbar.querySelector('.nav__me')?.addEventListener('click', () => {
