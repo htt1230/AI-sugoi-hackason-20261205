@@ -95,3 +95,12 @@
 @keyframes jb-pulse { 50% { opacity: 0.55; } }
 
 @keyframes jb-swap { from { opacity: 0.35; } to { opacity: 1; } }
+
+/* 自分の推し曲の行：曲名を大きく、おはこのバッジは曲名・歌手の右どなり（縦の中央） */
+.jb-mine .jb-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.jb-mine .jb-head__txt { min-width: 0; flex: 0 1 auto; }
+.jb-mine .jb-title { font-size: 19px; font-weight: 600; line-height: 1.3; }
+.jb-mine .jb-sub { font-size: var(--fs-sub, 15px); }
+.jb-mine .jb-head .badge--oreuta { flex: none; font-size: var(--fs-sub, 15px); padding: 5px 10px 5px 8px; }
+.jb-mine .jb-head .badge--oreuta svg { width: 16px; height: 16px; }
+.jb-mine .jb-title.ellipsis { white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
